@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:720px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+      <h2 style="margin:0;">Notifications</h2>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="notification-sound-toggle" class="secondary-button" aria-label="Turn notification sound off" title="Turn notification sound off" aria-pressed="true" style="display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:10px;">
+          <svg data-sound-icon viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <form method="post" action="{% url 'notifications:mark_read' %}">
+          {% csrf_token %}
+          <button type="submit" class="secondary-button" style="font-size:.85rem;padding:8px 16px;">Mark all read</button>
+        </form>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      {% for n in notifications %}
+      {% if n.target_url %}<a href="{{ n.target_url }}" style="display:block;text-decoration:none;color:inherit;">{% endif %}
+        <div style="padding:16px 20px;border-radius:14px;border:1px solid var(--border);background:var(--bg-card);{% if not n.is_read %}border-left:3px solid #7cc7ff;{% endif %}{% if n.target_url %}cursor:pointer;{% endif %}">
+          <p style="margin:0;font-size:.95rem;">{{ n.message }}</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;">
+            <small style="color:var(--text-muted);">{{ n.created_at|date:"d M Y, H:i" }}</small>
+            {% if n.target_label %}<span class="btn btn-sm btn-primary">{{ n.target_label }}</span>{% elif n.target_url %}<span class="small" style="color:var(--text-muted);">Open</span>{% endif %}
+          </div>
+        </div>
+      {% if n.target_url %}</a>{% endif %}
+      {% empty %}
+      <div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+        <div style="font-size:3rem;margin-bottom:12px;">🔔</div>
+        <p>No notifications yet.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

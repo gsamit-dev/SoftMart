@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Software Catalog — SoftMart{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start;">
+
+    <!-- ── Filters ── -->
+    <aside style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:22px;position:sticky;top:90px;">
+      <h3 style="margin:0 0 18px;font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);">Filters</h3>
+      <form method="get" id="filter-form">
+        <div class="field">
+          <label>Search</label>
+          <input type="text" name="q" value="{{ q }}" placeholder="Name, brand, description…" />
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if active_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Price Range (BDT)</label>
+          <div style="display:flex;gap:8px;">
+            <input type="number" min="0" step="1" name="min_price" value="{{ min_price }}" placeholder="Min" style="width:50%;" />
+            <input type="number" min="0" step="1" name="max_price" value="{{ max_price }}" placeholder="Max" style="width:50%;" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Sort by</label>
+          <select name="sort">
+            <option value="recommended" {% if sort == 'recommended' %}selected{% endif %}>{% if personalized_search %}Personalized for you{% else %}Recommended{% endif %}</option>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+            <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low → high</option>
+            <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high → low</option>
+            <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top rated</option>
+          </select>
+        </div>
+        <button type="submit" class="primary-button" style="width:100%;margin-top:4px;">Apply Filters</button>
+        {% if q or active_category or min_price or max_price or sort != 'recommended' %}
+        <a href="{% url 'catalog:products' %}" style="display:block;text-align:center;margin-top:10px;font-size:.85rem;color:var(--text-muted);">✕ Clear filters</a>
+        {% endif %}
+      </form>
+    </aside>
+
+    <!-- ── Results ── -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+        <h2 style="margin:0;">All Software
+          {% if q %}<span style="font-size:1rem;font-weight:400;color:var(--text-muted);"> — "{{ q }}"</span>{% endif %}
+        </h2>
+        <span style="color:var(--text-muted);font-size:.88rem;">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</span>
+      </div>
+
+      {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+        <article class="product-card">
+          <a class="product-visual market-product-visual" href="{{ product.get_absolute_url }}">
+            {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy" />
+            {% else %}<span class="product-logo logo-dev">{{ product.title|slice:':1' }}</span>{% endif %}
+            {% if product.discount_price %}<span class="product-badge" style="background:rgba(255,97,97,.2);color:#ff9d9d;">-{{ product.get_discount_percent }}%</span>{% endif %}
+            {% if product.is_featured %}<span class="product-badge" style="left:auto;right:12px;">Featured</span>{% endif %}
+          </a>
+          <div class="product-info">
+            <span class="product-category">{{ product.category.name }}</span>
+            <h3><a href="{{ product.get_absolute_url }}">{{ product.title }}</a></h3>
+            <p class="product-description">{{ product.short_description|truncatewords:12 }}</p>
+            {% if product.rating_count %}
+            <div class="product-rating">
+              <span class="stars">★★★★★</span>
+              <b>{{ product.rating|floatformat:1 }}</b>
+              <span class="rating-count">({{ product.rating_count }})</span>
+            </div>
+            {% endif %}
+            <div class="product-bottom">
+              <div class="product-price">
+                BDT {{ product.get_price }}
+                {% if product.discount_price %}<small><s>BDT {{ product.price }}</s></small>{% endif %}
+              </div>
+              <div style="display:flex;gap:6px;">
+                {% if request.user.is_authenticated %}
+                <form method="post" action="{% url 'catalog:wishlist_toggle' product.slug %}">{% csrf_token %}
+                  <button type="submit" class="add-button" title="Wishlist" style="font-size:14px;">♡</button>
+                </form>
+                {% endif %}
+                {% if product.stock > 0 and product.get_price > 0 %}
+                <form method="post" action="{% url 'cart:add_to_cart' product.id %}">{% csrf_token %}
+                  <button class="add-button" type="submit" title="Add to cart">+</button>
+                </form>
+                {% elif product.get_price <= 0 %}<span class="product-badge" style="position:static;">Preview only</span>
+                {% else %}<span class="product-badge" style="position:static;">Out of stock</span>{% endif %}
+              </div>
+            </div>
+            <a class="details-button" href="{{ product.get_absolute_url }}">View details ↗</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.paginator.num_pages > 1 %}
+      <nav class="pagination" style="margin-top:32px;">
+        {% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <div style="text-align:center;padding:80px 20px;border:1px dashed var(--border);border-radius:18px;">
+        <div style="font-size:3rem;margin-bottom:14px;">🔍</div>
+        <h3>No products found</h3>
+        <p style="color:var(--text-muted);">Try adjusting your filters or search term.</p>
+        <a href="{% url 'catalog:products' %}" class="primary-button" style="margin-top:16px;display:inline-block;">Clear filters</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

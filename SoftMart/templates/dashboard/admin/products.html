@@ -1,0 +1,93 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Product Management{% endblock %}
+{% block admin_content %}
+
+<div class="panel mb-4">
+  <div class="panel-header">
+    <h5><i class="bi bi-box-seam me-2"></i>Products</h5>
+    <div class="d-flex gap-2">
+      <a href="?type=soft" class="btn btn-sm {% if ptype != 'catalog' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Digital</a>
+      <a href="?type=catalog" class="btn btn-sm {% if ptype == 'catalog' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Catalog</a>
+    </div>
+  </div>
+  <div class="panel-body pb-2">
+    <form method="get" class="row g-2 mb-0">
+      <input type="hidden" name="type" value="{{ ptype }}"/>
+      <div class="col-md-6"><input type="search" name="q" value="{{ q }}" placeholder="Search title or seller…" class="form-control form-control-sm"/></div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Status</option>
+          <option value="published" {% if status == 'published' %}selected{% endif %}>Published</option>
+          <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending approval</option>
+          <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>Rejected</option>
+          <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option>
+          <option value="archived" {% if status == 'archived' %}selected{% endif %}>Archived</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a href="?type={{ ptype }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="admin-table">
+      <thead><tr><th>Product</th><th>Seller</th><th>Price</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if p.image %}<img src="{{ p.image.url }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;"/>{% endif %}
+              <span style="font-size:.875rem;font-weight:500;">{{ p.title }}</span>
+            </div>
+          </td>
+          <td style="font-size:.82rem;color:#64748b;">{{ p.seller.email|default:"—" }}</td>
+          <td>৳{{ p.price }}</td>
+          <td>
+            {% if p.status == 'published' %}<span class="badge-green">Published</span>
+            {% elif p.status == 'pending' %}<span class="badge-yellow">Pending approval</span>
+            {% elif p.status == 'draft' %}<span class="badge-yellow">Draft</span>
+            {% elif p.status == 'rejected' %}<span class="badge-red">Rejected</span>
+            {% else %}<span class="badge-gray">Archived</span>{% endif %}
+          </td>
+          <td style="color:#64748b;font-size:.8rem;">{{ p.created_at|date:"d M Y" }}</td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              <a class="btn btn-sm btn-outline-primary" style="font-size:.75rem;" href="{% url 'dashboard:admin_product_edit' p.id %}?type={{ ptype }}">Edit</a>
+              {% if p.status == 'pending' %}
+              <form method="post" action="{% url 'dashboard:admin_product_action' p.id %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="type" value="{{ ptype }}"><button class="btn btn-sm btn-outline-success" style="font-size:.75rem;">Approve</button></form>
+              <form method="post" action="{% url 'dashboard:admin_product_action' p.id %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="type" value="{{ ptype }}"><button class="btn btn-sm btn-outline-danger" style="font-size:.75rem;">Reject</button></form>
+              {% endif %}
+              {% if p.status != 'published' %}
+              <form method="post" action="{% url 'dashboard:admin_product_action' p.id %}">{% csrf_token %}<input type="hidden" name="action" value="published"><input type="hidden" name="type" value="{{ ptype }}">
+                <button type="submit" class="btn btn-sm btn-outline-success" style="font-size:.75rem;">Publish</button>
+              </form>
+              {% endif %}
+              {% if p.status != 'archived' %}
+              <form method="post" action="{% url 'dashboard:admin_product_action' p.id %}">{% csrf_token %}<input type="hidden" name="action" value="archived"><input type="hidden" name="type" value="{{ ptype }}">
+                <button type="submit" class="btn btn-sm btn-outline-warning" style="font-size:.75rem;">Archive</button>
+              </form>
+              {% endif %}
+              <form method="post" action="{% url 'dashboard:admin_product_action' p.id %}" onsubmit="return confirm('Delete this product permanently?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="type" value="{{ ptype }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger" style="font-size:.75rem;">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:30px;">No products found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="panel-body pt-3 d-flex justify-content-center gap-2">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}&type={{ ptype }}" class="btn btn-sm btn-outline-secondary">← Prev</a>{% endif %}
+    <span class="btn btn-sm btn-light disabled">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}&type={{ ptype }}" class="btn btn-sm btn-outline-secondary">Next →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

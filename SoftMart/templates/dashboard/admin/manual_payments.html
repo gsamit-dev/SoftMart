@@ -1,0 +1,18 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Payment Management{% endblock %}
+{% block page_title %}Payment Management{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><p class="text-muted mb-0">Review manual bKash and Nagad transfers. Either the product seller or an admin can make the one final decision.</p><a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_payments' %}">Payment summary</a></div>
+<div class="panel"><div class="panel-header"><form class="d-flex gap-2 flex-wrap"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Order, product, customer, sender, TrxID"><select class="form-select form-select-sm" name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-sm btn-primary">Search</button><a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:admin_manual_payments' %}">Reset</a></form></div>
+<div class="table-responsive"><table class="admin-table"><thead><tr><th>Order / Product</th><th>Customer</th><th>Seller</th><th>Amount / Method</th><th>Sender / TrxID</th><th>Submitted</th><th>Status / Decision</th><th></th></tr></thead><tbody>
+{% for p in payments %}<tr>
+  <td>{% if p.order_id %}<a href="{% url 'dashboard:admin_order_detail' p.order_id %}">Order #{{ p.order_id }}</a><div>{% for item in p.order.items.all %}{{ item.product.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% else %}<a href="{% url 'dashboard:admin_soft_order_detail' p.soft_purchase_id %}">{{ p.soft_purchase.product.title }}</a>{% endif %}</td>
+  <td>{{ p.user.full_name|default:p.user.email }}<div class="small text-muted">{{ p.user.email }}</div></td><td>{% if p.seller %}{{ p.seller.full_name|default:p.seller.email }}{% else %}Platform{% endif %}</td>
+  <td>৳{{ p.amount }}<div>{{ p.get_payment_method_display }}</div></td><td>{{ p.sender_number }}<div><code>{{ p.transaction_id }}</code></div></td><td>{{ p.submitted_at|date:'d M Y H:i' }}</td>
+  <td>{{ p.get_status_display }}{% if p.verified_by %}<div class="small">{{ p.verified_by.full_name|default:p.verified_by.email }} · {{ p.verified_at|date:'d M Y H:i' }}</div>{% endif %}{% if p.rejection_reason %}<div class="small text-danger">{{ p.rejection_reason }}</div>{% endif %}</td>
+  <td><a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:admin_manual_payment_detail' p.id %}">{% if p.status == 'pending' %}Review{% else %}Details{% endif %}</a></td>
+</tr>{% empty %}<tr><td colspan="8" class="text-center py-4">No manual payment submissions found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page_obj.has_other_pages %}<div class="panel-body d-flex justify-content-between"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&status={{ status|urlencode }}&q={{ q|urlencode }}">Previous</a>{% endif %} {% if page_obj.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&status={{ status|urlencode }}&q={{ q|urlencode }}">Next</a>{% endif %}</div></div>{% endif %}
+</div>
+{% endblock %}

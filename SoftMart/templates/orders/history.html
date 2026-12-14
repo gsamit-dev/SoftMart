@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Your Orders — SoftMart{% endblock %}
+{% block extra_head %}
+<style>
+  .order-history{--order-accent:#7cc7ff;padding-top:38px;padding-bottom:68px}
+  .order-history-wrap{max-width:1080px}
+  .order-history-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px}
+  .order-history-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:9px;padding:6px 11px;border:1px solid rgba(124,199,255,.23);border-radius:999px;background:rgba(124,199,255,.07);color:var(--text-link);font-size:.73rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+  .order-history-kicker:before{content:'';width:7px;height:7px;border-radius:50%;background:#45e5bd;box-shadow:0 0 12px #45e5bd}
+  .order-history-heading h1{margin:0;color:var(--text-main);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800;letter-spacing:-.04em}
+  .order-history-heading p{margin:7px 0 0;color:var(--text-muted);font-size:.9rem}
+  .order-history-actions{display:flex;gap:9px;flex-wrap:wrap}.order-history-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--text-main);font-size:.81rem;font-weight:700;text-decoration:none}.order-history-actions a:hover{border-color:var(--order-accent)}
+  .order-list{display:grid;gap:16px}
+  .order-card{overflow:hidden;border:1px solid var(--border);border-radius:18px;background:var(--bg-card-solid);box-shadow:0 14px 38px rgba(0,0,0,.11)}
+  .order-card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 21px;border-bottom:1px solid var(--border);background:linear-gradient(110deg,rgba(124,199,255,.07),transparent 68%)}
+  .order-ident{display:flex;align-items:center;gap:12px;min-width:0}.order-number{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border:1px solid rgba(124,199,255,.22);border-radius:12px;background:rgba(124,199,255,.09);color:var(--order-accent);font-size:.85rem;font-weight:800}
+  .order-ident h2{margin:0;color:var(--text-main);font-size:.96rem;font-weight:780}.order-ident p{margin:4px 0 0;color:var(--text-muted);font-size:.78rem}
+  .order-head-right{display:flex;align-items:center;gap:13px}.order-total{text-align:right;white-space:nowrap}.order-total span{display:block;color:var(--text-muted);font-size:.65rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase}.order-total strong{color:var(--text-main);font-size:1rem;font-weight:800}
+  .order-status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-main);font-size:.74rem;font-weight:750;white-space:nowrap}.order-status:before{content:'';width:7px;height:7px;border-radius:50%;background:#94a3b8}.order-status.success{border-color:rgba(69,229,189,.25);background:rgba(69,229,189,.07);color:#45e5bd}.order-status.success:before{background:#45e5bd}.order-status.pending{border-color:rgba(250,204,21,.27);background:rgba(250,204,21,.07);color:#e8bd46}.order-status.pending:before{background:#e8bd46}.order-status.problem{border-color:rgba(255,120,120,.25);background:rgba(255,120,120,.07);color:#ff8585}.order-status.problem:before{background:#ff8585}
+  .order-meta{display:flex;align-items:center;gap:8px;padding:11px 21px;border-bottom:1px solid var(--border);color:var(--text-muted);font-size:.78rem}.order-meta i{color:var(--order-accent)}
+  .order-items{padding:7px 21px}.order-item{display:flex;align-items:center;gap:13px;padding:13px 0}.order-item+.order-item{border-top:1px solid var(--border)}
+  .order-product-image{display:grid;place-items:center;flex-shrink:0;width:52px;height:52px;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--text-link);font-size:1.1rem;font-weight:750}.order-product-image img{width:100%;height:100%;object-fit:cover}
+  .order-item-info{flex:1;min-width:0}.order-item-info strong{display:block;color:var(--text-main);font-size:.87rem;overflow-wrap:anywhere}.order-item-info p{margin:4px 0 0;color:var(--text-muted);font-size:.75rem}.order-item-right{display:flex;align-items:flex-end;flex-direction:column;gap:7px;text-align:right}.order-item-price{color:var(--text-main);font-size:.83rem;font-weight:750;white-space:nowrap}
+  .order-review-link{display:inline-block;margin-top:5px;color:var(--text-link);font-size:.76rem;text-decoration:underline;text-underline-offset:3px}
+  .order-item-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 10px;border:0;border-radius:8px;background:linear-gradient(100deg,#7cc7ff,#9286ff);color:#071326;font-family:inherit;font-size:.74rem;font-weight:750;text-decoration:none;white-space:nowrap;cursor:pointer}.order-item-action:hover{filter:brightness(1.08);color:#071326}.order-item-note{max-width:230px;color:var(--text-muted);font-size:.73rem}
+  .order-license-section{padding:17px 21px;border-top:1px solid var(--border);background:rgba(124,199,255,.035)}.order-license-title{display:flex;align-items:center;gap:8px;margin:0 0 11px;color:var(--text-main);font-size:.8rem;font-weight:780}.order-license-title i{color:var(--order-accent)}
+  .license-list{display:grid;gap:9px}.license-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid var(--border);border-radius:11px;background:var(--bg-card-solid)}.license-product{min-width:0}.license-product strong{display:block;color:var(--text-main);font-size:.8rem}.license-product span{display:block;margin-top:3px;color:var(--text-muted);font-size:.72rem}.license-key{flex-shrink:0;padding:6px 10px;border:1px solid rgba(124,199,255,.22);border-radius:8px;background:rgba(124,199,255,.07);color:var(--text-link);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82rem;letter-spacing:1px}.license-warning{margin:10px 0 0;color:var(--text-muted);font-size:.74rem}
+  .order-history-log{padding:12px 21px;border-top:1px solid var(--border);color:var(--text-muted);font-size:.76rem}.order-history-log summary{color:var(--text-main);font-weight:700;cursor:pointer}.order-history-log-body{display:grid;gap:6px;margin-top:10px}.order-history-log-body strong{color:var(--text-main)}
+  .order-empty{padding:44px 20px;border:1px solid var(--border);border-radius:18px;background:var(--bg-card-solid);text-align:center}.order-empty-icon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border:1px solid rgba(124,199,255,.22);border-radius:17px;background:rgba(124,199,255,.08);color:var(--order-accent);font-size:1.4rem}.order-empty h2{margin:0;color:var(--text-main);font-size:1.08rem;font-weight:760}.order-empty p{margin:7px 0 17px;color:var(--text-muted);font-size:.85rem}.order-empty a{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:10px;background:linear-gradient(100deg,#7cc7ff,#9286ff);color:#071326;font-size:.82rem;font-weight:750;text-decoration:none}
+  @media(max-width:700px){.order-history{padding-top:25px}.order-history-heading{align-items:flex-start;flex-direction:column}.order-history-actions{width:100%}.order-history-actions a{flex:1}.order-card-head{align-items:flex-start;padding:15px;gap:10px}.order-head-right{align-items:flex-end;flex-direction:column;gap:7px}.order-meta{padding:10px 15px}.order-items{padding:5px 15px}.order-license-section,.order-history-log{padding-right:15px;padding-left:15px}}
+  @media(max-width:430px){.order-ident{gap:8px}.order-number{width:35px;height:35px}.order-total strong{font-size:.9rem}.order-status{font-size:.68rem;padding:5px 8px}.order-item{align-items:flex-start;gap:9px}.order-product-image{width:43px;height:43px}.order-item-right{max-width:120px}.order-item-note{font-size:.68rem}.license-card{align-items:flex-start;flex-direction:column}.license-key{max-width:100%;overflow-wrap:anywhere}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="section order-history">
+  <div class="container order-history-wrap">
+    <header class="order-history-heading">
+      <div><span class="order-history-kicker">Account activity</span><h1>Your Orders</h1><p>See order progress, payment status, and available downloads in one place.</p></div>
+      <nav class="order-history-actions" aria-label="Order actions">
+        <a href="{% url 'orders:verify_license' %}"><i class="bi bi-key"></i> Verify a Key</a>
+        <a href="{% url 'catalog:products' %}"><i class="bi bi-bag-plus"></i> Shop more</a>
+      </nav>
+    </header>
+
+    {% if orders %}
+      <div class="order-list">
+        {% for order in orders %}
+          <article class="order-card" id="order-{{ order.id }}">
+            <header class="order-card-head">
+              <div class="order-ident"><span class="order-number">#{{ order.id }}</span><div><h2>Order #{{ order.id }}</h2><p><i class="bi bi-calendar3"></i> {{ order.created_at|date:'d M Y, H:i' }}</p></div></div>
+              <div class="order-head-right"><div class="order-total"><span>Order total</span><strong>&#2547;{{ order.total_amount }}</strong></div>
+                <span class="order-status {% if order.status == 'paid' or order.status == 'confirmed' or order.status == 'completed' %}success{% elif order.status == 'pending' %}pending{% else %}problem{% endif %}">{{ order.get_status_display }}</span>
+              </div>
+            </header>
+            <div class="order-meta"><i class="bi bi-truck"></i> Downloads unlock after payment approval and active license delivery. <span aria-hidden="true">·</span> License delivery: {{ order.get_license_delivery_status_display }}</div>
+
+            <div class="order-items">
+              {% for item in order.items.all %}
+                <div class="order-item">
+                  <div class="order-product-image">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.title }}">{% else %}{{ item.product.title|slice:':1'|upper }}{% endif %}</div>
+                  <div class="order-item-info"><strong>{{ item.product.title }}</strong><p>{{ item.license_type }} · Qty: {{ item.quantity }}</p>
+                    {% if request.user.role == 'customer' and order.payment_approved %}{% if order.status == 'confirmed' or order.status == 'completed' or order.status == 'paid' %}<a class="order-review-link" href="{% url 'catalog:product_detail' item.product.slug %}#reviews">Write / view reviews</a>{% endif %}{% endif %}
+                  </div>
+                  <div class="order-item-right"><strong class="order-item-price">&#2547;{{ item.unit_price }}</strong>
+                    {% if order.payment_approved %}
+                      {% if item.product.file %}
+                        {% if item.can_download %}<a class="order-item-action" href="{% url 'orders:download' item.id %}"><i class="bi bi-download"></i> Download</a>
+                        {% elif order.license_delivery_status != 'delivered' %}<span class="order-item-note">Payment approved - license delivery pending</span>
+                        {% else %}<span class="order-item-note">Download requires an active license</span>{% endif %}
+                      {% else %}<span class="order-item-note">Payment approved</span>{% endif %}
+                    {% elif order.payment_record and order.payment_record.status == 'rejected' %}<span class="order-item-note" style="color:#ff8585">Payment rejected</span>
+                    {% elif order.payment_record and order.payment_record.submitted_at %}<span class="order-item-note">Waiting for payment verification</span>
+                    {% elif order.status == 'pending' or order.status == 'confirmed' or order.status == 'seller_confirmed' or order.status == 'admin_confirmed' %}<a class="order-item-action" href="{% url 'payments:checkout' order.id %}"><i class="bi bi-credit-card"></i> Pay now</a>
+                    {% else %}<span class="order-item-note">{{ order.get_status_display }}</span>{% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            {% if order.license_keys %}
+              <section class="order-license-section"><h3 class="order-license-title"><i class="bi bi-key-fill"></i> Your License Keys</h3>
+                <div class="license-list">{% for lic in order.license_keys %}<div class="license-card"><div class="license-product"><strong>{{ lic.product.title }}</strong>{% if lic.expires_at %}<span>{% if lic.is_expired %}Expired{% else %}Expires {{ lic.expires_at|date:'d M Y' }}{% endif %}</span>{% endif %}</div><code class="license-key">{{ lic.key_preview }}</code></div>{% endfor %}</div>
+                <p class="license-warning"><i class="bi bi-shield-lock"></i> Keep these keys safe. Do not share them with anyone.</p>
+              </section>
+            {% endif %}
+
+            {% if order.action_history %}<details class="order-history-log"><summary>Order confirmation history</summary><div class="order-history-log-body">{% for entry in order.action_history %}<div><strong>{{ entry.get_action_display }}</strong> · {% if entry.actor %}{{ entry.actor.full_name|default:entry.actor.email }}{% else %}{{ entry.get_actor_role_display }}{% endif %} · {{ entry.created_at|date:'d M Y, H:i' }}{% if entry.note %}<br>{{ entry.note }}{% endif %}</div>{% endfor %}</div></details>{% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="order-empty"><div class="order-empty-icon"><i class="bi bi-bag"></i></div><h2>No orders yet</h2><p>Browse the catalog and place your first order to see it here.</p><a href="{% url 'catalog:products' %}"><i class="bi bi-grid"></i> Browse Software</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

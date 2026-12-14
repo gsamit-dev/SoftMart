@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Payment History — SoftMart{% endblock %}
+{% block extra_head %}
+<style>
+  .payment-history{--history-accent:#7cc7ff;padding-top:38px;padding-bottom:68px}
+  .payment-history-wrap{max-width:1120px}
+  .history-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:23px}
+  .history-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:9px;padding:6px 11px;border:1px solid rgba(124,199,255,.23);border-radius:999px;background:rgba(124,199,255,.07);color:var(--text-link);font-size:.73rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+  .history-kicker:before{content:'';width:7px;height:7px;border-radius:50%;background:#45e5bd;box-shadow:0 0 12px #45e5bd}
+  .history-heading h1{margin:0;color:var(--text-main);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800;letter-spacing:-.04em}
+  .history-heading p{margin:7px 0 0;color:var(--text-muted);font-size:.9rem}
+  .history-count{flex-shrink:0;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--text-muted);font-size:.82rem}
+  .history-count strong{color:var(--text-main);font-size:1rem}
+  .payment-list{display:grid;gap:14px}
+  .payment-card{overflow:hidden;border:1px solid var(--border);border-radius:17px;background:var(--bg-card-solid);box-shadow:0 12px 34px rgba(0,0,0,.1)}
+  .payment-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:19px 21px;border-bottom:1px solid var(--border);background:linear-gradient(110deg,rgba(124,199,255,.06),transparent 68%)}
+  .payment-target{min-width:0}.payment-target a{color:var(--text-main);font-weight:750;text-decoration:none;overflow-wrap:anywhere}.payment-target a:hover{color:var(--text-link)}
+  .payment-target p{margin:5px 0 0;color:var(--text-muted);font-size:.82rem;overflow-wrap:anywhere}
+  .payment-amount{text-align:right;white-space:nowrap}.payment-amount span{display:block;color:var(--text-muted);font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}.payment-amount strong{color:var(--text-main);font-size:1.18rem;font-weight:800}
+  .payment-card-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:17px 21px}
+  .payment-detail{min-width:0;padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg-card)}
+  .payment-detail span{display:block;margin-bottom:5px;color:var(--text-muted);font-size:.67rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
+  .payment-detail strong,.payment-detail code{display:block;color:var(--text-main);font-size:.82rem;font-weight:650;overflow-wrap:anywhere}
+  .payment-detail code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .payment-status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-main);font-size:.75rem;font-weight:750}
+  .payment-status:before{content:'';width:7px;height:7px;border-radius:50%;background:#94a3b8}
+  .payment-status.approved{border-color:rgba(69,229,189,.28);background:rgba(69,229,189,.08);color:#45e5bd}.payment-status.approved:before{background:#45e5bd}
+  .payment-status.waiting{border-color:rgba(250,204,21,.3);background:rgba(250,204,21,.08);color:#e8bd46}.payment-status.waiting:before{background:#e8bd46}
+  .payment-status.rejected{border-color:rgba(255,120,120,.28);background:rgba(255,120,120,.08);color:#ff8585}.payment-status.rejected:before{background:#ff8585}
+  .payment-card-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 21px;border-top:1px solid var(--border)}
+  .payment-note{min-width:0;color:var(--text-muted);font-size:.78rem;overflow-wrap:anywhere}.payment-note strong{color:var(--text-main)}
+  .payment-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .payment-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border-radius:9px;font-size:.78rem;font-weight:700;text-decoration:none}
+  .payment-primary-action{background:linear-gradient(100deg,#7cc7ff,#9286ff);color:#071326}.payment-primary-action:hover{filter:brightness(1.08);color:#071326}
+  .payment-order-action{border:1px solid var(--border);background:var(--bg-card);color:var(--text-main)}.payment-order-action:hover{border-color:var(--history-accent);color:var(--text-main)}
+  .history-empty{padding:42px 20px;border:1px solid var(--border);border-radius:18px;background:var(--bg-card-solid);text-align:center}
+  .history-empty-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border:1px solid rgba(124,199,255,.22);border-radius:16px;background:rgba(124,199,255,.08);color:var(--history-accent);font-size:1.35rem}
+  .history-empty h2{margin:0;color:var(--text-main);font-size:1.1rem;font-weight:750}.history-empty p{margin:7px 0 0;color:var(--text-muted);font-size:.86rem}
+  @media(max-width:700px){.payment-history{padding-top:25px}.history-heading{align-items:flex-start;flex-direction:column}.payment-card-top{padding:16px;gap:10px}.payment-card-body{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px}.payment-card-footer{align-items:flex-start;flex-direction:column;padding:13px 16px}.payment-actions{width:100%}.payment-actions a{flex:1}}
+  @media(max-width:420px){.payment-card-body{grid-template-columns:1fr}.payment-amount strong{font-size:1rem}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="section payment-history">
+  <div class="container payment-history-wrap">
+    <header class="history-heading">
+      <div><span class="history-kicker">Account activity</span><h1>Payment History</h1><p>Track submitted payments and review their verification status.</p></div>
+      <div class="history-count"><strong>{{ payments|length }}</strong> payment{{ payments|length|pluralize }}</div>
+    </header>
+
+    {% if payments %}
+      <div class="payment-list">
+        {% for payment in payments %}
+          <article class="payment-card">
+            <div class="payment-card-top">
+              <div class="payment-target">
+                {% if payment.order_id %}<a href="{% url 'orders:history' %}">Order #{{ payment.order_id }}</a><p>{% for item in payment.order.items.all %}{{ item.product.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                {% elif payment.soft_purchase_id %}<a href="{% url 'products:detail' payment.soft_purchase.product.slug %}">{{ payment.soft_purchase.product.title }}</a><p>Software purchase</p>
+                {% else %}<a href="#payment-{{ payment.id }}">Payment #{{ payment.id }}</a><p>Payment record</p>{% endif %}
+              </div>
+              <div class="payment-amount"><span>Amount</span><strong>&#2547;{{ payment.amount }}</strong></div>
+            </div>
+            <div class="payment-card-body">
+              <div class="payment-detail"><span>Payment method</span><strong>{{ payment.get_payment_method_display }}</strong></div>
+              <div class="payment-detail"><span>Sender number</span><strong>{{ payment.masked_sender|default:'Not provided' }}</strong></div>
+              <div class="payment-detail"><span>Transaction ID</span><code>{{ payment.masked_transaction|default:'Not provided' }}</code></div>
+              <div class="payment-detail"><span>Submitted</span><strong>{% if payment.submitted_at %}{{ payment.submitted_at|date:'d M Y, H:i' }}{% else %}Not submitted{% endif %}</strong></div>
+              <div class="payment-detail"><span>Status</span>
+                {% if payment.status == 'approved' or payment.status == 'paid' %}<strong><span class="payment-status approved">Payment Approved</span></strong>
+                {% elif payment.status == 'pending' and not payment.submitted_at %}<strong><span class="payment-status">Not submitted</span></strong>
+                {% elif payment.status == 'pending' %}<strong><span class="payment-status waiting">Waiting for Payment Verification</span></strong>
+                {% elif payment.status == 'rejected' %}<strong><span class="payment-status rejected">Payment Rejected</span></strong>
+                {% else %}<strong><span class="payment-status">{{ payment.get_status_display }}</span></strong>{% endif %}
+              </div>
+              <div class="payment-detail"><span>Payment date</span><strong>{% if payment.payment_datetime %}{{ payment.payment_datetime|date:'d M Y, H:i' }}{% else %}Not provided{% endif %}</strong></div>
+            </div>
+            <footer class="payment-card-footer">
+              <div class="payment-note">
+                {% if payment.verified_by %}<strong>Verified by</strong> {{ payment.verified_by.full_name|default:payment.verified_by.email }}{% if payment.verified_at %} · {{ payment.verified_at|date:'d M Y, H:i' }}{% endif %}
+                {% elif payment.rejection_reason %}<strong>Reason:</strong> {{ payment.rejection_reason }}
+                {% elif payment.verification_history %}{% for event in payment.verification_history %}<strong>{{ event.get_action_display }}</strong> · {% if event.actor %}{{ event.actor.full_name|default:event.actor.email }}{% else %}{{ event.get_actor_role_display }}{% endif %}{% if event.note %} · {{ event.note }}{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                {% else %}Keep your transaction details for reference.{% endif %}
+              </div>
+              <div class="payment-actions">
+                {% if payment.order_id %}<a class="payment-order-action" href="{% url 'orders:history' %}"><i class="bi bi-box-arrow-up-right"></i> View order</a>{% endif %}
+                {% if payment.status == 'rejected' or payment.status == 'pending' and not payment.submitted_at %}
+                  {% if payment.order_id %}<a class="payment-primary-action" href="{% url 'payments:checkout' payment.order_id %}"><i class="bi bi-arrow-repeat"></i>{% if payment.status == 'rejected' %}Resubmit payment{% else %}Submit payment{% endif %}</a>
+                  {% elif payment.soft_purchase_id %}<a class="payment-primary-action" href="{% url 'payments:software_checkout' payment.soft_purchase_id %}"><i class="bi bi-arrow-repeat"></i>{% if payment.status == 'rejected' %}Resubmit payment{% else %}Submit payment{% endif %}</a>{% endif %}
+                {% endif %}
+              </div>
+            </footer>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="history-empty"><div class="history-empty-icon"><i class="bi bi-receipt"></i></div><h2>No payment records yet</h2><p>Your submitted payments and their status will appear here.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

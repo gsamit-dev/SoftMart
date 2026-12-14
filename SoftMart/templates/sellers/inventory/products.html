@@ -1,0 +1,43 @@
+{% extends 'sellers/inventory/base.html' %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Product management{% endblock %}
+{% block inventory_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div><h1 class="h3 mb-1">Product management</h1><p class="text-secondary mb-0">Only products belonging to your seller account appear here.</p></div>
+  <div class="d-flex gap-2"><a href="{% url 'sellers:inventory_product_add' %}?type=catalog" class="btn btn-outline-primary">Add license product</a><a href="{% url 'sellers:inventory_product_add' %}?type=soft" class="btn btn-primary">Add software product</a></div>
+</div>
+<div class="seller-card">
+  <div class="seller-card-head">
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'sellers:inventory_products' %}?type={{ kind }}">All</a>
+      <a class="btn btn-sm {% if status == 'published' %}btn-success{% else %}btn-outline-success{% endif %}" href="?type={{ kind }}&status=published">Active</a>
+      <a class="btn btn-sm {% if status == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}" href="?type={{ kind }}&status=pending">Pending</a>
+      <a class="btn btn-sm {% if status == 'rejected' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="?type={{ kind }}&status=rejected">Rejected</a>
+      <a class="btn btn-sm {% if status == 'archived' or status == 'draft' %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="?type={{ kind }}&status=archived">Inactive</a>
+    </div>
+    <div class="btn-group btn-group-sm">
+      <a class="btn {% if kind == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}" href="?type=all">All types</a>
+      <a class="btn {% if kind == 'catalog' %}btn-dark{% else %}btn-outline-dark{% endif %}" href="?type=catalog">License products</a>
+      <a class="btn {% if kind == 'soft' %}btn-dark{% else %}btn-outline-dark{% endif %}" href="?type=soft">Software</a>
+    </div>
+  </div>
+  <div class="seller-card-body border-bottom"><form class="row g-2"><input type="hidden" name="type" value="{{ kind }}"><input type="hidden" name="status" value="{{ status }}"><div class="col-md-8"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search product title or category"></div><div class="col-md-4 d-flex gap-2"><button class="btn btn-primary">Search</button><a class="btn btn-outline-secondary" href="{% url 'sellers:inventory_products' %}">Reset</a></div></form></div>
+  <div class="table-responsive"><table class="table seller-table"><thead><tr><th>Product</th><th>Type</th><th>Category</th><th>Price</th><th>Stock</th><th>Available keys</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for row in products %}{% with p=row.product %}
+    <tr>
+      <td><strong>{{ p.title }}</strong><div class="small text-secondary">{{ p.short_description|truncatechars:72 }}</div></td>
+      <td>{{ row.type_label }}</td><td>{{ p.category.name|default:'—' }}</td><td>৳{{ p.price|floatformat:2 }}</td><td>{{ p.stock|default:'—' }}</td>
+      <td>{% if row.type == 'catalog' %}{{ p.available_license_count }}{% else %}—{% endif %}</td>
+      <td><span class="status-pill status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+      <td><div class="d-flex gap-1 flex-wrap">
+        {% if row.type == 'soft' %}<a class="btn btn-sm btn-success" href="{% url 'sellers:inventory_product_edit' 'soft' p.id %}#licenseSettingsTitle"><i class="bi bi-key-fill me-1"></i>Add License Keys</a>
+        {% else %}<a class="btn btn-sm btn-success" href="{% url 'sellers:inventory_stock' %}?product={{ p.id }}"><i class="bi bi-key-fill me-1"></i>Add License Keys</a>{% endif %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'sellers:inventory_product_edit' row.type p.id %}">Edit</a>
+        <form method="post" action="{% url 'sellers:inventory_product_delete' row.type p.id %}" onsubmit="return confirm('Delete or archive {{ p.title|escapejs }}? Existing sales are preserved by archiving.')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </div></td>
+    </tr>
+  {% endwith %}{% empty %}<tr><td colspan="8" class="text-center text-secondary py-5">No products match the selected filters.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if page_obj.has_other_pages %}<div class="seller-card-body d-flex justify-content-center align-items-center gap-2"><span class="text-secondary small">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&type={{ kind }}&status={{ status }}&q={{ q|urlencode }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&type={{ kind }}&status={{ status }}&q={{ q|urlencode }}">Next</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

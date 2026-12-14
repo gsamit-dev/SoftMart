@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block extra_head %}
+<style>
+  .dashboard-section{padding-top:34px;padding-bottom:64px}
+  .dashboard-shell{align-items:start;grid-template-columns:245px minmax(0,1fr);gap:22px}
+  .dashboard-sidebar{position:sticky;top:22px;padding:19px;border-radius:18px;background:var(--bg-card-solid);box-shadow:0 14px 38px rgba(0,0,0,.1)}
+  .dashboard-side-identity{padding:4px 4px 16px;border-bottom:1px solid var(--border);margin-bottom:13px}
+  .dashboard-side-identity h3{margin:0;color:var(--text-main);font-size:.96rem;font-weight:780;overflow-wrap:anywhere}
+  .dashboard-side-identity p{margin:5px 0 0;color:var(--text-muted);font-size:.73rem;text-transform:capitalize}
+  .dashboard-sidebar ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+  .dashboard-sidebar li{margin:0!important}
+  .dashboard-sidebar li a{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid transparent;border-radius:10px;color:var(--text-label);font-size:.8rem;font-weight:600;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+  .dashboard-sidebar li a:before{content:'';width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:rgba(124,199,255,.6)}
+  .dashboard-sidebar li a:hover{border-color:var(--border);background:rgba(124,199,255,.07);color:var(--text-main)}
+  .dashboard-content{min-width:0;padding:clamp(17px,2.4vw,27px);border:1px solid var(--border);border-radius:19px;background:var(--bg-card-solid);box-shadow:0 14px 38px rgba(0,0,0,.1)}
+  .dashboard-page-heading{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:23px;padding:23px;border:1px solid rgba(124,199,255,.2);border-radius:17px;background:linear-gradient(112deg,rgba(36,89,153,.22),rgba(92,83,172,.12) 58%,rgba(69,229,189,.06)),var(--bg-card)}
+  .dashboard-page-heading:after{content:'';position:absolute;z-index:-1;right:-42px;top:-100px;width:245px;height:245px;border:1px solid rgba(124,199,255,.16);border-radius:50%;box-shadow:0 0 0 25px rgba(124,199,255,.025),0 0 0 54px rgba(124,199,255,.02)}
+  .dashboard-page-heading>div,.dashboard-heading-action{position:relative;z-index:1}
+  .dashboard-heading-main{min-width:0;flex:1}
+  .dashboard-user-meta{display:flex;align-items:center;gap:10px;margin-top:15px}
+  .dashboard-user-avatar{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;overflow:hidden;border:1px solid rgba(124,199,255,.38);border-radius:14px;background:linear-gradient(135deg,rgba(124,199,255,.23),rgba(146,134,255,.22));color:var(--text-main);font-size:1rem;font-weight:800}
+  .dashboard-user-avatar img{width:100%;height:100%;object-fit:cover}
+  .dashboard-user-copy{display:grid;gap:2px;min-width:0}
+  .dashboard-user-copy strong{color:var(--text-main);font-size:.8rem;font-weight:750}
+  .dashboard-user-copy span{max-width:100%;color:var(--text-muted);font-size:.72rem;overflow-wrap:anywhere}
+  .dashboard-kicker{display:inline-flex;align-items:center;gap:7px;margin-bottom:9px;padding:5px 9px;border:1px solid rgba(124,199,255,.25);border-radius:999px;background:rgba(124,199,255,.09);color:var(--text-link);font-size:.66rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+  .dashboard-kicker:before{content:'';width:6px;height:6px;border-radius:50%;background:#45e5bd;box-shadow:0 0 10px #45e5bd}
+  .dashboard-page-heading h1{margin:0;color:var(--text-main);font-size:clamp(1.55rem,3vw,2rem);font-weight:800;letter-spacing:-.04em}
+  .dashboard-page-heading p{margin:5px 0 0;color:var(--text-muted);font-size:.82rem}
+  .dashboard-heading-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;padding:10px 14px;border:1px solid rgba(124,199,255,.3);border-radius:10px;background:linear-gradient(105deg,rgba(124,199,255,.17),rgba(146,134,255,.13));color:var(--text-main);font-size:.78rem;font-weight:750;text-decoration:none;box-shadow:0 7px 20px rgba(0,0,0,.1)}
+  .dashboard-heading-action:hover{border-color:#7cc7ff;color:var(--text-main);transform:translateY(-1px)}
+  .dashboard-content .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:0 0 28px!important}
+  .dashboard-content .stat-box{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-width:0!important;min-height:112px;padding:17px 18px!important;border:1px solid var(--border)!important;border-top:2px solid rgba(124,199,255,.56)!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(124,199,255,.09),transparent 68%),var(--bg-card)!important;text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s}
+  .dashboard-content .stat-box:after{content:'';position:absolute;right:-22px;top:-28px;width:82px;height:82px;border:1px solid rgba(124,199,255,.12);border-radius:28px;transform:rotate(35deg);box-shadow:0 0 0 10px rgba(124,199,255,.025)}
+  .dashboard-content .stat-box:nth-child(2){border-top-color:rgba(69,229,189,.65)!important;background:linear-gradient(145deg,rgba(69,229,189,.08),transparent 68%),var(--bg-card)!important}
+  .dashboard-content .stat-box:nth-child(3){border-top-color:rgba(250,195,112,.7)!important;background:linear-gradient(145deg,rgba(250,195,112,.08),transparent 68%),var(--bg-card)!important}
+  .dashboard-content .stat-box:hover{transform:translateY(-3px);border-color:rgba(124,199,255,.4)!important;box-shadow:0 12px 26px rgba(0,0,0,.11)}
+  .dashboard-content .stat-box strong{position:relative;z-index:1;font-size:1.75rem!important;line-height:1.2;letter-spacing:-.045em}
+  .dashboard-content .stat-box span{position:relative;z-index:1;margin-top:7px;color:var(--text-muted)!important;font-size:.73rem!important;font-weight:680;letter-spacing:.015em}
+  .dashboard-content h3{display:flex;align-items:center;gap:9px;margin:25px 0 11px!important;color:var(--text-main);font-size:.96rem;font-weight:760}
+  .dashboard-content h3:before{content:'';width:4px;height:17px;border-radius:99px;background:linear-gradient(#7cc7ff,#9286ff)}
+  .dashboard-content .data-table{overflow:hidden;width:100%;margin:0 0 22px;border:1px solid var(--border);border-radius:13px;border-collapse:separate;border-spacing:0;background:linear-gradient(150deg,rgba(124,199,255,.025),transparent 45%),var(--bg-card)}
+  .dashboard-content .data-table th{padding:11px 13px;border-bottom:1px solid var(--border);background:rgba(124,199,255,.055);color:var(--text-muted);font-size:.68rem;font-weight:750;letter-spacing:.055em;text-transform:uppercase}
+  .dashboard-content .data-table td{padding:12px 13px;border-bottom:1px solid var(--border);color:var(--text-label);font-size:.79rem;vertical-align:middle}
+  .dashboard-content .data-table tbody tr:last-child td{border-bottom:0}
+  .dashboard-content .data-table tbody tr:hover{background:rgba(124,199,255,.035)}
+  .dashboard-content .data-table td img{flex-shrink:0}
+  @media(max-width:850px){.dashboard-shell{grid-template-columns:1fr}.dashboard-sidebar{position:static}.dashboard-sidebar ul{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.dashboard-sidebar li a{height:100%}}
+  @media(max-width:560px){.dashboard-section{padding-top:22px}.dashboard-content{padding:16px 12px}.dashboard-sidebar{padding:15px}.dashboard-page-heading{align-items:flex-start;flex-direction:column}.dashboard-content .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-content .stat-box{min-height:88px;padding:13px!important}.dashboard-content .stat-box strong{font-size:1.4rem!important}.dashboard-content .data-table th,.dashboard-content .data-table td{padding:9px 8px;font-size:.72rem}.dashboard-content .data-table{display:block;overflow-x:auto;white-space:nowrap}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="section dashboard-section">
+  <div class="container dashboard-grid dashboard-shell">
+
+    <aside class="dashboard-menu dashboard-sidebar">
+      <div class="dashboard-side-identity">
+      <h3>{{ request.user.full_name|default:request.user.email }}</h3>
+      <p>{{ request.user.role }} account</p>
+      </div>
+      <ul>
+        <li><a href="{% url 'dashboard:home' %}">Overview</a></li>
+        <li><a href="{% url 'orders:history' %}">Orders</a></li>
+        <li><a href="{% url 'orders:my_downloads' %}">My Downloads</a></li>
+        <li><a href="{% url 'payments:history' %}">Payment History</a></li>
+        <li><a href="{% url 'catalog:wishlist' %}">Wishlist</a></li>
+        {% if request.user.role == 'seller' %}
+          <li><a href="{% url 'sellers:inventory_dashboard' %}">Inventory</a></li>
+          <li><a href="{% url 'sellers:inventory_payment_reviews' %}">Payment Verification</a></li>
+          <li><a href="{% url 'dashboard:customer_chat' %}">💬 Chat with Admin</a></li>
+        {% endif %}
+        <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
+        {% if request.user.role == 'seller' %}
+          <li><a href="{% url 'sellers:products' %}">My Products (Physical)</a></li>
+          <li><a href="{% url 'products:seller_products' %}">My Products (Digital)</a></li>
+        {% endif %}
+        {% if request.user.is_staff %}
+          <li><a href="{% url 'dashboard:admin_overview' %}" style="color:#7cc7ff;">⚙ Admin Panel</a></li>
+        {% endif %}
+      </ul>
+    </aside>
+
+    <div class="dashboard-content">
+      <header class="dashboard-page-heading">
+        <div class="dashboard-heading-main"><span class="dashboard-kicker">Account workspace</span><h1>{% if is_seller %}Seller Overview{% else %}Your Account{% endif %}</h1><p>{% if is_seller %}Track your stock, sales, and store performance.{% else %}A quick look at your orders and purchases.{% endif %}</p>
+          <div class="dashboard-user-meta">
+            <div class="dashboard-user-avatar">{% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="Profile photo">{% else %}{{ request.user.full_name|default:request.user.email|slice:':1'|upper }}{% endif %}</div>
+            <div class="dashboard-user-copy"><strong>{{ request.user.full_name|default:'SoftMart user' }}</strong><span>{{ request.user.email }}</span><span>{{ request.user.phone_number|default:'Phone number not added' }}</span></div>
+          </div>
+        </div>
+        {% if is_seller %}<a class="dashboard-heading-action" href="{% url 'sellers:products' %}">Manage products <span aria-hidden="true">→</span></a>{% else %}<div style="display:flex;gap:9px;flex-wrap:wrap"><a class="dashboard-heading-action" href="{% url 'catalog:products' %}">Browse software <span aria-hidden="true">→</span></a>{% if request.user.role == 'customer' %}<a class="dashboard-heading-action" href="{% url 'orders:my_downloads' %}">My Downloads <span aria-hidden="true">→</span></a>{% endif %}</div>{% endif %}
+      </header>
+
+      {% if is_seller %}
+      <!-- SELLER DASHBOARD -->
+      {# Page title is shown in the shared dashboard heading above. #}
+
+      <div class="stats-row" style="margin-bottom:2rem;">
+        <div class="stat-box" style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px 28px;min-width:140px;">
+          <strong style="font-size:2rem;color:#7cc7ff;">{{ total_products }}</strong>
+          <span style="color:var(--text-muted);font-size:.85rem;">Products in Stock</span>
+        </div>
+        <div class="stat-box" style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px 28px;min-width:140px;">
+          <strong style="font-size:2rem;color:#84f3b0;">{{ total_sales }}</strong>
+          <span style="color:var(--text-muted);font-size:.85rem;">Total Sales</span>
+        </div>
+        <div class="stat-box" style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px 28px;min-width:140px;">
+          <strong style="font-size:2rem;color:#f3c784;">BDT {{ total_revenue }}</strong>
+          <span style="color:var(--text-muted);font-size:.85rem;">Revenue</span>
+        </div>
+      </div>
+
+      <!-- Top Products -->
+      {% if top_products %}
+      <h3 style="margin-bottom:12px;">Top Products</h3>
+      <table class="data-table" style="margin-bottom:2rem;">
+        <thead><tr><th>Product</th><th>Price</th><th>Sales</th></tr></thead>
+        <tbody>
+          {% for p in top_products %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                {% if p.image %}<img src="{{ p.image.url }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" />{% endif %}
+                {{ p.title }}
+              </div>
+            </td>
+            <td>BDT {{ p.price }}</td>
+            <td><span style="background:rgba(132,243,176,0.15);color:#84f3b0;padding:3px 10px;border-radius:999px;font-size:.85rem;">{{ p.sale_count }} sold</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+      <!-- Recent Sales -->
+      <h3 style="margin-bottom:12px;">Recent Sales</h3>
+      <table class="data-table">
+        <thead><tr><th>Buyer</th><th>Product</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for sale in recent_sales %}
+          <tr>
+            <td>{{ sale.buyer__full_name|default:sale.buyer__email }}</td>
+            <td>{{ sale.product__title }}</td>
+            <td>BDT {{ sale.amount_paid }}</td>
+            <td style="color:var(--text-muted);font-size:.85rem;">{{ sale.created_at|date:"d M Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="color:var(--text-muted);">No sales yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% else %}
+      <!-- CUSTOMER DASHBOARD -->
+      {# Page title is shown in the shared dashboard heading above. #}
+
+      <div class="stats-row" style="margin-bottom:2rem;">
+        <div class="stat-box" style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px 28px;min-width:140px;">
+          <strong style="font-size:2rem;color:#7cc7ff;">{{ total_orders }}</strong>
+          <span style="color:var(--text-muted);font-size:.85rem;">Pending Orders</span>
+        </div>
+        <div class="stat-box" style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px 28px;min-width:140px;">
+          <strong style="font-size:2rem;color:#84f3b0;">{{ total_purchases }}</strong>
+          <span style="color:var(--text-muted);font-size:.85rem;">Purchases</span>
+        </div>
+      </div>
+
+      <!-- Recent App Purchases -->
+      {% if purchases %}
+      <h3 style="margin-bottom:12px;">My App Purchases</h3>
+      <table class="data-table" style="margin-bottom:2rem;">
+        <thead><tr><th>Product</th><th>Amount</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          {% for purchase in purchases %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                {% if purchase.product.image %}<img src="{{ purchase.product.image.url }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" />{% endif %}
+                {{ purchase.product.title }}
+              </div>
+            </td>
+            <td>BDT {{ purchase.amount_paid }}</td>
+            <td style="color:var(--text-muted);font-size:.85rem;">{{ purchase.created_at|date:"d M Y" }}</td>
+            <td><a href="{% url 'products:detail' purchase.product.slug %}" class="primary-button" style="padding:6px 14px;font-size:.85rem;">⬇ Manage License / Download</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+      <!-- Recent Orders -->
+      <h3 style="margin-bottom:12px;">Recent Orders</h3>
+      <table class="data-table">
+        <thead><tr><th>Order</th><th>Status</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td>#{{ order.id }}</td>
+              <td>
+                <span style="padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;
+                  background:{% if order.status == 'paid' or order.status == 'completed' %}rgba(132,243,176,.12){% elif order.status == 'pending' %}rgba(251,191,36,.12){% else %}rgba(255,157,157,.12){% endif %};
+                  color:{% if order.status == 'paid' or order.status == 'completed' %}#84f3b0{% elif order.status == 'pending' %}#fbbf24{% else %}#ff9d9d{% endif %};">{{ order.get_status_display }}</span>
+              </td>
+              <td>BDT {{ order.total_amount }}</td>
+              <td><a href="{% url 'orders:history' %}" style="color:#7cc7ff;font-size:.85rem;">View →</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" style="color:var(--text-muted);">No orders yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+{% endblock %}

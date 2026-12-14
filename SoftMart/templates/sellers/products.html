@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Manage Products — Seller{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="section-head" style="margin-bottom:28px;">
+      <div>
+        <h2 style="margin:0 0 4px;">Your Products</h2>
+        <p style="margin:0;color:var(--text-muted);font-size:.9rem;">Manage your software listings on SoftMart.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;"><a class="primary-button" href="{% url 'sellers:inventory_product_add' %}?type=soft">+ Add Software Product</a></div>
+    </div>
+
+    {% if products %}
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      {% for product in products %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:20px;display:grid;grid-template-columns:80px 1fr auto;gap:20px;align-items:start;">
+
+        <!-- Image -->
+        <div style="width:80px;height:80px;border-radius:12px;overflow:hidden;background:rgba(123,139,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.title }}" style="width:100%;height:100%;object-fit:cover;" />
+          {% else %}
+            <span style="font-size:2rem;">{{ product.title|slice:':1' }}</span>
+          {% endif %}
+        </div>
+
+        <!-- Info -->
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin:0;font-size:1.05rem;">{{ product.title }}</h3>
+            <span style="padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;
+              background:{% if product.status == 'published' %}rgba(132,243,176,.12){% elif product.status == 'draft' %}rgba(251,191,36,.12){% else %}rgba(255,157,157,.12){% endif %};
+              color:{% if product.status == 'published' %}#84f3b0{% elif product.status == 'draft' %}#fbbf24{% else %}#ff9d9d{% endif %};">
+              {{ product.get_status_display }}
+            </span>
+          </div>
+
+          <p style="font-size:.88rem;color:var(--text-muted);margin:0 0 10px;">{{ product.short_description|truncatechars:90 }}</p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:.83rem;color:var(--text-muted);">
+            <span>💰
+              {% if product.discount_price %}
+                <strong style="color:#84f3b0;">BDT {{ product.discount_price }}</strong>
+                <span style="text-decoration:line-through;margin-left:4px;">BDT {{ product.price }}</span>
+              {% else %}
+                <strong style="color:var(--text-main);">BDT {{ product.price }}</strong>
+              {% endif %}
+            </span>
+            <span>📦 Stock: {{ product.stock }}</span>
+            {% if product.version %}<span>🔖 v{{ product.version }}</span>{% endif %}
+            {% if product.category %}<span>📂 {{ product.category.name }}</span>{% endif %}
+            {% if product.license_type %}<span>🔑 {{ product.license_type }}</span>{% endif %}
+            <span style="color:var(--text-muted);">Added {{ product.created_at|date:"d M Y" }}</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:120px;">
+          <a class="secondary-button" style="padding:8px 16px;font-size:.85rem;text-align:center;" href="{% url 'sellers:product_edit' product.id %}">✏️ Edit</a>
+          {% if product.status != 'archived' %}
+          <form method="post" action="{% url 'sellers:product_archive' product.id %}" onsubmit="return confirm('Archive {{ product.title }}?')">
+            {% csrf_token %}
+            <button type="submit" style="width:100%;padding:8px 16px;font-size:.85rem;background:rgba(255,97,97,.1);border:1px solid rgba(255,97,97,.3);color:#ff9d9d;border-radius:10px;cursor:pointer;">🗑 Archive</button>
+          </form>
+          {% endif %}
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div style="text-align:center;padding:70px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:18px;">
+      <div style="font-size:3.5rem;margin-bottom:14px;">📦</div>
+      <h3 style="margin:0 0 8px;">No products yet</h3>
+      <p style="color:var(--text-muted);margin:0 0 22px;">Upload your first software product to start selling.</p>
+      <a href="{% url 'sellers:inventory_product_add' %}?type=soft" class="primary-button">+ Add Software Product</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

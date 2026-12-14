@@ -1,0 +1,15 @@
+# Never upload local credentials, databases, user uploads, or backup snapshots.
+.env
+.env.*
+!.env.example
+.venv/
+**/.venv/
+backups/
+**/backups/
+**/db.sqlite3*
+**/media/
+**/private_media/
+**/.cache/
+**/__pycache__/
+**/*.py[cod]
+**/staticfiles/

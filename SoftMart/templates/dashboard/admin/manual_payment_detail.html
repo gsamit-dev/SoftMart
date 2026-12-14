@@ -1,0 +1,24 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Payment Details{% endblock %}
+{% block page_title %}Payment Details{% endblock %}
+{% block admin_content %}
+<a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'dashboard:admin_manual_payments' %}">Back to payments</a>
+<div class="row g-4"><div class="col-lg-7"><div class="panel"><div class="panel-header"><h5>Payment #{{ payment.id }} · {{ payment.get_status_display }}</h5></div><div class="panel-body"><dl class="row mb-0">
+<dt class="col-sm-4">Order / product</dt><dd class="col-sm-8">{% if payment.order_id %}Order #{{ payment.order_id }}{% for item in payment.order.items.all %}<div>{{ item.product.title }} × {{ item.quantity }}</div>{% endfor %}{% else %}{{ payment.soft_purchase.product.title }}{% endif %}</dd>
+<dt class="col-sm-4">Customer</dt><dd class="col-sm-8">{{ payment.user.full_name|default:'—' }} · {{ payment.user.email }}</dd>
+<dt class="col-sm-4">Seller</dt><dd class="col-sm-8">{% if payment.seller %}{{ payment.seller.full_name|default:payment.seller.email }}{% else %}Platform{% endif %}</dd>
+<dt class="col-sm-4">Expected amount</dt><dd class="col-sm-8">৳{{ payment.amount }}</dd>
+<dt class="col-sm-4">Payment method</dt><dd class="col-sm-8">{{ payment.get_payment_method_display }}</dd>
+<dt class="col-sm-4">Sender number</dt><dd class="col-sm-8">{{ payment.sender_number }}</dd>
+<dt class="col-sm-4">Transaction ID</dt><dd class="col-sm-8"><code>{{ payment.transaction_id }}</code></dd>
+<dt class="col-sm-4">Customer says paid at</dt><dd class="col-sm-8">{{ payment.payment_datetime|date:'d M Y H:i' }}</dd>
+<dt class="col-sm-4">Submitted at</dt><dd class="col-sm-8">{{ payment.submitted_at|date:'d M Y H:i' }}</dd>
+{% if payment.screenshot %}<dt class="col-sm-4">Screenshot</dt><dd class="col-sm-8"><a href="{% url 'payments:proof' payment.id %}" target="_blank" rel="noopener">Open private screenshot</a></dd>{% endif %}
+{% if payment.verified_by %}<dt class="col-sm-4">Verified by</dt><dd class="col-sm-8">{{ payment.verified_by.full_name|default:payment.verified_by.email }} · {{ payment.verified_at|date:'d M Y H:i' }}</dd>{% endif %}
+{% if payment.verification_notes %}<dt class="col-sm-4">Verification notes</dt><dd class="col-sm-8">{{ payment.verification_notes|linebreaksbr }}</dd>{% endif %}
+{% if payment.rejection_reason %}<dt class="col-sm-4">Rejection reason</dt><dd class="col-sm-8 text-danger">{{ payment.rejection_reason|linebreaksbr }}</dd>{% endif %}
+</dl></div></div>
+<div class="panel mt-4"><div class="panel-header"><h5>Verification history</h5></div><div class="panel-body">{% for event in actions %}<div class="border-bottom py-2"><strong>{{ event.get_action_display }}</strong><span class="text-muted"> · {{ event.actor.full_name|default:event.actor.email|default:event.get_actor_role_display }} · {{ event.created_at|date:'d M Y H:i' }}</span>{% if event.note %}<div>{{ event.note|linebreaksbr }}</div>{% endif %}</div>{% empty %}<p class="mb-0">No payment decisions recorded.</p>{% endfor %}</div></div>
+</div><div class="col-lg-5">{% if payment.status == 'pending' %}<div class="panel mb-4"><div class="panel-header"><h5>Approve verified transaction</h5></div><div class="panel-body"><p class="small text-danger">Check the Transaction ID in the bKash or Nagad account before approving. Approval confirms the order and enables eligible downloads.</p><form method="post" action="{% url 'dashboard:admin_manual_payment_action' payment.id %}" onsubmit="return confirm('Approve this payment after verifying the transaction?')">{% csrf_token %}<input type="hidden" name="action" value="approve"><label class="form-label">Verification notes (required)</label><textarea class="form-control mb-2" name="verification_notes" rows="3" required></textarea><label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="verified" value="yes" required><span class="form-check-label">I verified this transfer in the bKash or Nagad account.</span></label><button class="btn btn-success">Approve payment</button></form></div></div>
+<div class="panel"><div class="panel-header"><h5>Reject submission</h5></div><div class="panel-body"><form method="post" action="{% url 'dashboard:admin_manual_payment_action' payment.id %}" onsubmit="return confirm('Reject this payment submission?')">{% csrf_token %}<input type="hidden" name="action" value="reject"><label class="form-label">Reason shown to customer</label><textarea class="form-control mb-3" name="rejection_reason" rows="3" required></textarea><button class="btn btn-outline-danger">Reject payment</button></form></div></div>{% endif %}</div></div>
+{% endblock %}
