@@ -1,0 +1,95 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Seller Detail{% endblock %}
+{% block page_title %}Seller Detail{% endblock %}
+{% block admin_content %}
+
+<div class="mb-3"><a href="{% url 'dashboard:admin_sellers' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Sellers</a></div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="panel">
+      <div class="panel-header"><h5><i class="bi bi-shop me-2"></i>Seller Info</h5></div>
+      <div class="panel-body">
+        <div class="text-center mb-3">
+          {% if seller.avatar %}
+          <img src="{{ seller.avatar.url }}" alt="{{ seller.full_name|default:seller.email }} profile picture" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto;">
+          {% else %}
+          <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#5e7bff);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;margin:0 auto;">{{ seller.email|slice:':1'|upper }}</div>
+          {% endif %}
+        </div>
+        <table style="width:100%;font-size:.875rem;">
+          <tr><td style="color:#64748b;padding:5px 0;width:40%;">Email</td><td>{{ seller.email }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Name</td><td>{{ seller.full_name|default:"—" }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Status</td><td>
+            {% if seller.account_status == 'active' %}<span class="badge-green">Active</span>
+            {% else %}<span class="badge-red">{{ seller.account_status|capfirst }}</span>{% endif %}
+          </td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Joined</td><td>{{ seller.date_joined|date:"d M Y" }}</td></tr>
+          {% if profile %}
+          <tr><td style="color:#64748b;padding:5px 0;">Store</td><td>{{ profile.store_name }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Business</td><td>{{ profile.business_name }}</td></tr>
+          {% endif %}
+          <tr><td style="color:#64748b;padding:5px 0;">Sales</td><td>{{ total_seller_sales }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Gross revenue</td><td style="font-weight:700;color:#16a34a;">৳{{ total_seller_revenue }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Software revenue</td><td>৳{{ soft_revenue }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Catalog revenue</td><td>৳{{ catalog_revenue }}</td></tr>
+        </table>
+        <div class="d-flex gap-2 mt-3 flex-column">
+          {% if seller.account_status == 'active' %}
+          <form method="post" action="{% url 'dashboard:admin_seller_action' seller.id %}">{% csrf_token %}<input type="hidden" name="action" value="suspend">
+            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Suspend Account</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'dashboard:admin_seller_action' seller.id %}">{% csrf_token %}<input type="hidden" name="action" value="activate">
+            <button type="submit" class="btn btn-sm btn-outline-success w-100">Activate Account</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{% url 'dashboard:admin_seller_action' seller.id %}">{% csrf_token %}<input type="hidden" name="action" value="make_customer">
+            <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Change to Customer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="panel mb-4">
+      <div class="panel-header"><h5><i class="bi bi-box-seam me-2"></i>Digital Products ({{ soft_products.count }})</h5></div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Price</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody>
+            {% for p in soft_products %}
+            <tr>
+              <td style="font-size:.85rem;">{{ p.title }}</td>
+              <td>৳{{ p.price }}</td>
+              <td>{% if p.status == 'published' %}<span class="badge-green">Published</span>{% elif p.status == 'draft' %}<span class="badge-yellow">Draft</span>{% else %}<span class="badge-red">Archived</span>{% endif %}</td>
+              <td style="color:#64748b;font-size:.8rem;">{{ p.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">No digital products.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h5><i class="bi bi-archive me-2"></i>Catalog Products ({{ catalog_products.count }})</h5></div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in catalog_products %}
+            <tr>
+              <td style="font-size:.85rem;">{{ p.title }}</td>
+              <td>৳{{ p.price }}</td>
+              <td>{{ p.stock }}</td>
+              <td>{% if p.status == 'published' %}<span class="badge-green">Published</span>{% elif p.status == 'draft' %}<span class="badge-yellow">Draft</span>{% else %}<span class="badge-red">Archived</span>{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">No catalog products.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

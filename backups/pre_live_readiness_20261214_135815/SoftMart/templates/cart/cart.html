@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — SoftMart{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:960px;">
+    <h2 style="margin-bottom:28px;">Your Cart</h2>
+
+    {% if cart.items.all %}
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;">
+
+      <!-- Items -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        {% for item in cart.items.all %}
+        <div style="display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:16px 20px;">
+          <div style="width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--bg-card-solid);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}" style="width:100%;height:100%;object-fit:cover;" />
+            {% else %}
+            <span style="font-size:1.8rem;">{{ item.product.title|slice:':1' }}</span>
+            {% endif %}
+          </div>
+          <div>
+            <h3 style="margin:0 0 4px;font-size:1rem;"><a href="{{ item.product.get_absolute_url }}" style="color:inherit;">{{ item.product.title }}</a></h3>
+            <p style="margin:0;font-size:.85rem;color:var(--text-muted);">{{ item.product.category.name }} · {{ item.product.license_type }}</p>
+            <div style="margin-top:8px;font-size:.9rem;">
+              <strong style="color:var(--mint);">BDT {{ item.product.get_price }}</strong>
+              {% if item.product.discount_price %}<span style="text-decoration:line-through;color:var(--text-muted);margin-left:6px;font-size:.82rem;">BDT {{ item.product.price }}</span>{% endif %}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+            <strong style="font-size:1rem;">BDT {{ item.product.get_price }}</strong>
+            <form method="post" action="{% url 'cart:remove_from_cart' item.product.id %}">{% csrf_token %}
+              <button type="submit" style="border:none;background:none;color:#ff9d9d;font-size:.82rem;cursor:pointer;padding:0;">✕ Remove</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Summary -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:24px;position:sticky;top:90px;">
+        <h3 style="margin:0 0 20px;">Order Summary</h3>
+        {% for item in cart.items.all %}
+        <div style="display:flex;justify-content:space-between;font-size:.88rem;color:var(--text-muted);margin-bottom:10px;">
+          <span>{{ item.product.title|truncatechars:28 }}</span>
+          <span>BDT {{ item.product.get_price }}</span>
+        </div>
+        {% endfor %}
+        <div style="border-top:1px solid var(--border);margin:16px 0;padding-top:16px;display:flex;justify-content:space-between;align-items:center;">
+          <strong>Total</strong>
+          <strong style="font-size:1.3rem;color:var(--mint);">BDT
+            {% with total=0 %}
+            {% for item in cart.items.all %}{{ item.product.get_price|add:0 }}{% endfor %}
+            {% endwith %}
+            <!-- calculated server-side below -->
+          </strong>
+        </div>
+        <a href="{% url 'orders:checkout' %}" class="primary-button" style="width:100%;text-align:center;display:block;padding:13px;margin-top:4px;">Proceed to Checkout →</a>
+        <a href="{% url 'catalog:products' %}" style="display:block;text-align:center;margin-top:12px;font-size:.85rem;color:var(--text-muted);">← Continue shopping</a>
+        <div style="margin-top:18px;padding:12px;background:rgba(69,229,189,.06);border:1px solid rgba(69,229,189,.15);border-radius:10px;font-size:.8rem;color:var(--text-muted);">
+          🔒 Pay by bKash Send Money. Delivery starts after admin verification.
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <div style="text-align:center;padding:80px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:18px;">
+      <div style="font-size:4rem;margin-bottom:16px;">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p style="color:var(--text-muted);">Browse our software catalog and add products to your cart.</p>
+      <a href="{% url 'catalog:products' %}" class="primary-button" style="margin-top:20px;display:inline-block;">Browse Software</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

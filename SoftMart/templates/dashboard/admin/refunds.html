@@ -1,0 +1,44 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Refunds{% endblock %}
+{% block page_title %}Refund Requests{% endblock %}
+{% block admin_content %}
+<div class="panel">
+  <div class="panel-header">
+    <h5>Refund requests</h5>
+    <form class="d-flex gap-2">
+      <select class="form-select form-select-sm" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in refund_statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm btn-primary">Filter</button>
+    </form>
+  </div>
+  <div class="panel-body small text-muted">Send approved refunds manually through bKash. Complete the record only after the transfer, and enter its bKash TrxID.</div>
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead><tr><th>Customer</th><th>Order / product</th><th>Amount / refund reference</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for refund in refunds %}
+        <tr>
+          <td>{% if refund.payment_id %}{{ refund.payment.user.email }}{% elif refund.soft_purchase_id %}{{ refund.soft_purchase.buyer.email }}{% else %}<span class="text-muted">Unavailable</span>{% endif %}</td>
+          <td>{% if refund.payment_id %}Order #{{ refund.payment.order_id }}{% elif refund.soft_purchase_id %}{{ refund.soft_purchase.product.title }}{% else %}<span class="text-muted">Unlinked refund</span>{% endif %}</td>
+          <td>
+            {% if refund.refund_amount %}৳{{ refund.refund_amount }}{% elif refund.payment_id %}৳{{ refund.payment.amount }}{% elif refund.soft_purchase_id %}৳{{ refund.soft_purchase.amount_paid }}{% else %}—{% endif %}
+            <br><code>{{ refund.refund_reference|default:'No refund reference yet' }}</code>
+          </td>
+          <td>{{ refund.reason }}</td>
+          <td>{{ refund.get_status_display }}{% if refund.admin_note %}<div class="small text-muted">{{ refund.admin_note }}</div>{% endif %}</td>
+          <td>
+            {% if refund.status == 'pending' %}
+            <form method="post" action="{% url 'dashboard:admin_refund_action' refund.id %}">{% csrf_token %}<textarea class="form-control form-control-sm mb-2" name="admin_note" rows="2" placeholder="Decision notes"></textarea><button class="btn btn-sm btn-primary" name="status" value="approved">Approve manual refund</button><button class="btn btn-sm btn-outline-danger mt-1" name="status" value="rejected">Reject</button></form>
+            {% elif refund.status == 'approved' %}
+            <form method="post" action="{% url 'dashboard:admin_refund_action' refund.id %}">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="refund_reference" placeholder="Refund bKash TrxID" required><textarea class="form-control form-control-sm mb-2" name="admin_note" rows="2" placeholder="Refund notes"></textarea><button class="btn btn-sm btn-success" name="status" value="refunded">Record completed refund</button></form>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="6">No refund requests have been recorded.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

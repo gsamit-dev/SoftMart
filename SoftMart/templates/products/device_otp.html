@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Verify Device | SoftMart{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container narrow-card">
+    <h1>Verify this device</h1>
+    <p>We sent a six-digit code to {{ email }} to authorize {{ product.title }}.</p>
+    <form method="post">{% csrf_token %}<div class="field"><label for="code">Email OTP</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></div><button class="primary-button" type="submit">Verify and Activate</button></form>
+  </div>
+</section>
+{% endblock %}

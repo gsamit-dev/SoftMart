@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — SoftMart{% endblock %}
+{% block content %}
+<section style="min-height:calc(100vh - 200px);display:grid;place-items:center;padding:48px 16px;">
+  <div style="width:min(460px,100%);background:var(--bg-card-solid);border:1px solid var(--border);border-radius:24px;padding:40px;">
+
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="font-size:2rem;margin-bottom:10px;">👋</div>
+      <h2 style="margin:0 0 6px;font-size:1.7rem;letter-spacing:-.04em;">Welcome back</h2>
+      <p style="color:var(--text-muted);margin:0;font-size:.92rem;">Sign in to your SoftMart account</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}" />
+
+      <div class="field">
+        <label style="font-size:.88rem;color:var(--text-muted);">Email address</label>
+        <input type="email" name="email" required autofocus placeholder="you@example.com" />
+      </div>
+
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <label style="font-size:.88rem;color:var(--text-muted);margin:0;">Password</label>
+          <a href="{% url 'accounts:forgot_password' %}" style="font-size:.82rem;color:var(--text-muted);">Forgot password?</a>
+        </div>
+        <input type="password" name="password" required placeholder="••••••••" />
+      </div>
+
+      <button type="submit" class="primary-button" style="width:100%;padding:13px;font-size:1rem;margin-top:8px;">Sign In →</button>
+    </form>
+
+    <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--border);text-align:center;">
+      <p style="color:var(--text-muted);font-size:.88rem;margin:0;">Don't have an account? <a href="{% url 'accounts:register' %}" style="color:var(--mint);font-weight:600;">Create account</a></p>
+    </div>
+
+    <div style="margin-top:16px;text-align:center;font-size:.78rem;color:var(--text-muted);">
+      🔒 Your data is protected with industry-standard encryption
+    </div>
+  </div>
+</section>
+{% endblock %}

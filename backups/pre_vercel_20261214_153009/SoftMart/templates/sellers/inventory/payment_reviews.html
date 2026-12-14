@@ -1,0 +1,122 @@
+{% extends 'sellers/inventory/base.html' %}
+{% block title %}Payment Verification{% endblock %}
+{% block page_title %}Payment Verification{% endblock %}
+{% block extra_head %}
+<style>
+  .payment-review-page{--verify-accent:#45e5bd;--verify-blue:#65a9ff}
+  .verify-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:23px}
+  .verify-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--inv-muted);font-size:.72rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+  .verify-kicker:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--verify-accent);box-shadow:0 0 13px rgba(69,229,189,.65)}
+  .verify-heading h1{margin:0;color:var(--inv-text);font-size:clamp(1.7rem,3vw,2.15rem);font-weight:800;letter-spacing:-.04em}
+  .verify-heading p{max-width:640px;margin:7px 0 0;color:var(--inv-muted);font-size:.92rem}
+  .verify-count{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--inv-border);border-radius:13px;background:var(--inv-panel);color:var(--inv-muted);font-size:.8rem}
+  .verify-count strong{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(69,229,189,.13);color:var(--verify-accent);font-size:.95rem}
+  .verify-filter-card{margin-bottom:17px;padding:17px;border:1px solid var(--inv-border);border-radius:16px;background:var(--inv-panel);box-shadow:var(--ui-shadow)}
+  .verify-filters{display:grid;grid-template-columns:minmax(240px,1fr) minmax(160px,.38fr) auto;gap:10px;align-items:center}
+  .verify-search{position:relative}.verify-search i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--inv-muted);pointer-events:none}
+  .verify-search input{padding-left:38px;min-height:43px}
+  .verify-filter-actions{display:flex;gap:8px}
+  .verify-list{display:grid;gap:14px}
+  .verify-request{overflow:hidden;border:1px solid var(--inv-border);border-radius:17px;background:var(--inv-panel);box-shadow:var(--ui-shadow)}
+  .verify-request-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px 20px;border-bottom:1px solid var(--inv-border);background:linear-gradient(110deg,rgba(69,229,189,.055),transparent 62%)}
+  .verify-order-title{min-width:0}.verify-order-link{color:var(--inv-text);font-size:1rem;font-weight:750;text-decoration:none}
+  .verify-order-link:hover{color:var(--verify-accent)}
+  .verify-product-name{margin-top:5px;color:var(--inv-muted);font-size:.86rem;overflow-wrap:anywhere}
+  .verify-request-summary{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .verify-amount{color:var(--inv-text);font-size:1.13rem;font-weight:800;white-space:nowrap}
+  .verify-status{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--inv-border);border-radius:999px;background:var(--inv-panel-raised);color:var(--inv-muted);font-size:.72rem;font-weight:750;white-space:nowrap}
+  .verify-status.status-pending{border-color:rgba(244,190,74,.28);background:rgba(244,190,74,.1);color:#f2c66d}
+  .verify-status.status-approved,.verify-status.status-paid{border-color:rgba(69,229,189,.25);background:rgba(69,229,189,.1);color:#45e5bd}
+  .verify-status.status-rejected,.verify-status.status-failed{border-color:rgba(255,123,123,.25);background:rgba(255,123,123,.1);color:#ff9a9a}
+  [data-theme="light"] .verify-status.status-pending{color:#8b630b}
+  [data-theme="light"] .verify-status.status-approved,[data-theme="light"] .verify-status.status-paid{color:#138368}
+  [data-theme="light"] .verify-status.status-rejected,[data-theme="light"] .verify-status.status-failed{color:#b42318}
+  .verify-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px 20px}
+  .verify-detail{min-width:0;padding:11px 12px;border:1px solid var(--inv-border);border-radius:12px;background:var(--inv-panel-raised)}
+  .verify-detail-label{display:block;margin-bottom:5px;color:var(--inv-muted);font-size:.68rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+  .verify-detail-value{display:block;color:var(--inv-text);font-size:.84rem;font-weight:650;overflow-wrap:anywhere}
+  .verify-detail-value code{color:var(--verify-blue);font-size:.8rem;word-break:break-all}
+  .verify-proof-link{display:inline-flex;align-items:center;gap:6px;margin-top:7px;color:var(--verify-accent);font-size:.76rem;font-weight:700;text-decoration:none}
+  .verify-proof-link:hover{text-decoration:underline}
+  .verify-review-meta{padding:0 20px 15px;color:var(--inv-muted);font-size:.78rem}
+  .verify-review-meta strong{color:var(--inv-text)}
+  .verify-rejection{margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(255,123,123,.08);color:#ff9a9a}
+  [data-theme="light"] .verify-rejection{color:#a92c2c}
+  .verify-history{margin:0 20px 16px;border-top:1px solid var(--inv-border);padding-top:12px;color:var(--inv-muted);font-size:.8rem}
+  .verify-history summary{cursor:pointer;color:var(--inv-text);font-weight:700}
+  .verify-history-entry{padding:9px 0;border-bottom:1px solid var(--inv-border);overflow-wrap:anywhere}
+  .verify-history-entry:last-child{border-bottom:0}
+  .verify-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 20px;border-top:1px solid var(--inv-border);background:var(--inv-panel-raised)}
+  .verify-action-form{min-width:0;padding:13px;border:1px solid var(--inv-border);border-radius:13px;background:var(--inv-panel)}
+  .verify-action-title{display:block;margin-bottom:9px;color:var(--inv-text);font-size:.8rem;font-weight:750}
+  .verify-action-form textarea{min-height:68px;resize:vertical;font-size:.8rem}
+  .verify-attest{display:flex;align-items:flex-start;gap:8px;margin:9px 0;color:var(--inv-muted);font-size:.76rem;line-height:1.4}
+  .verify-attest input{margin-top:3px;accent-color:var(--verify-accent)}
+  .verify-final{padding:13px 20px;border-top:1px solid var(--inv-border);color:var(--inv-muted);font-size:.82rem}
+  .verify-empty{padding:38px 20px;border:1px dashed var(--inv-border);border-radius:16px;background:var(--inv-panel);text-align:center;color:var(--inv-muted)}
+  .verify-empty i{display:block;margin-bottom:9px;color:var(--verify-accent);font-size:1.6rem}
+  .verify-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px 16px;border:1px solid var(--inv-border);border-radius:13px;background:var(--inv-panel);color:var(--inv-muted);font-size:.82rem}
+  @media(max-width:900px){.verify-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:650px){.verify-heading{align-items:flex-start;flex-direction:column}.verify-filters{grid-template-columns:1fr}.verify-filter-actions>*{flex:1}.verify-request-head{flex-direction:column}.verify-request-summary{width:100%;justify-content:space-between}.verify-actions{grid-template-columns:1fr}.verify-pagination{align-items:flex-start;flex-direction:column}}
+  @media(max-width:420px){.verify-details{grid-template-columns:1fr}.verify-request-head,.verify-details,.verify-actions{padding-left:14px;padding-right:14px}.verify-history{margin-left:14px;margin-right:14px}.verify-review-meta{padding-left:14px;padding-right:14px}}
+</style>
+{% endblock %}
+{% block inventory_content %}
+<section class="payment-review-page">
+  <header class="verify-heading">
+    <div><span class="verify-kicker">Sales &amp; payment review</span><h1>Payment Verification</h1><p>Check the transaction in your bKash or Nagad account before making a decision. The first seller or admin decision is final.</p></div>
+    <div class="verify-count"><strong>{{ payments|length }}</strong><span>request{{ payments|length|pluralize }} on this page</span></div>
+  </header>
+
+  <div class="verify-filter-card">
+    <form method="get" class="verify-filters">
+      <div class="verify-search"><i class="bi bi-search" aria-hidden="true"></i><input class="form-control" name="q" value="{{ q }}" placeholder="Transaction ID, order, customer, or product" aria-label="Search payment requests"></div>
+      <select class="form-select" name="status" aria-label="Filter by payment status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <div class="verify-filter-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button><a class="btn btn-outline-secondary" href="{% url 'sellers:inventory_payment_reviews' %}">Reset</a></div>
+    </form>
+  </div>
+
+  <div class="verify-list">
+    {% for payment in payments %}
+      <article class="verify-request">
+        <header class="verify-request-head">
+          <div class="verify-order-title">
+            {% if payment.order_id %}<a class="verify-order-link" href="{% url 'sellers:inventory_order_detail' payment.order_id %}">Order #{{ payment.order_id }}</a><div class="verify-product-name">{% for item in payment.order.items.all %}{% if item.product.seller_id == request.user.id %}{{ item.product.title }} × {{ item.quantity }}{% if not forloop.last %}<br>{% endif %}{% endif %}{% endfor %}</div>
+            {% else %}<a class="verify-order-link" href="{% url 'sellers:seller_customer_detail' payment.soft_purchase.buyer_id %}">{{ payment.soft_purchase.product.title }}</a><div class="verify-product-name">Software purchase</div>{% endif %}
+          </div>
+          <div class="verify-request-summary"><span class="verify-status status-{{ payment.status }}">{{ payment.get_status_display }}</span><strong class="verify-amount">BDT {{ payment.amount }}</strong></div>
+        </header>
+
+        <div class="verify-details">
+          <div class="verify-detail"><span class="verify-detail-label">Customer</span><span class="verify-detail-value">{{ payment.user.full_name|default:payment.user.email }}</span><span class="verify-detail-value" style="color:var(--inv-muted);font-size:.76rem;font-weight:400">{{ payment.user.email }}</span></div>
+          <div class="verify-detail"><span class="verify-detail-label">Payment method</span><span class="verify-detail-value">{{ payment.get_payment_method_display }}</span></div>
+          <div class="verify-detail"><span class="verify-detail-label">Sender number</span><span class="verify-detail-value">{{ payment.sender_number }}</span></div>
+          <div class="verify-detail"><span class="verify-detail-label">Transaction ID</span><span class="verify-detail-value"><code>{{ payment.transaction_id }}</code></span>{% if payment.screenshot %}<a class="verify-proof-link" href="{% url 'payments:proof' payment.id %}" target="_blank" rel="noopener"><i class="bi bi-image"></i>View Screenshot</a>{% endif %}</div>
+        </div>
+
+        <div class="verify-review-meta">Submitted <strong>{{ payment.submitted_at|date:'d M Y, H:i' }}</strong>
+          {% if payment.verified_by %}<span> · reviewed by <strong>{{ payment.verified_by.full_name|default:payment.verified_by.email }}</strong> on {{ payment.verified_at|date:'d M Y, H:i' }}</span>{% endif %}
+          {% if payment.rejection_reason %}<div class="verify-rejection"><strong>Rejection reason:</strong> {{ payment.rejection_reason }}</div>{% endif %}
+        </div>
+
+        {% if payment.verification_history %}<details class="verify-history"><summary>Verification history</summary>{% for event in payment.verification_history %}<div class="verify-history-entry">{{ event.get_action_display }} · {% if event.actor %}{{ event.actor.full_name|default:event.actor.email }}{% else %}{{ event.get_actor_role_display }}{% endif %} · {{ event.created_at|date:'d M Y, H:i' }}{% if event.note %}<div>{{ event.note }}</div>{% endif %}</div>{% endfor %}</details>{% endif %}
+
+        {% if payment.status == 'pending' %}
+          <div class="verify-actions">
+            <form class="verify-action-form" method="post" action="{% url 'payments:seller_manual_payment_action' payment.id %}" onsubmit="return confirm('Approve this payment after checking the transaction in your bKash or Nagad account?')">
+              {% csrf_token %}<input type="hidden" name="action" value="approve"><label class="verify-action-title" for="verify-note-{{ payment.id }}">Approve payment</label><textarea class="form-control" id="verify-note-{{ payment.id }}" name="verification_notes" rows="2" placeholder="Where did you verify this transaction?" required></textarea><label class="verify-attest"><input type="checkbox" name="verified" value="yes" required><span>I checked the transfer in my bKash or Nagad account.</span></label><button class="btn btn-success w-100" type="submit"><i class="bi bi-check2-circle me-1"></i>Approve Payment</button>
+            </form>
+            <form class="verify-action-form" method="post" action="{% url 'payments:seller_manual_payment_action' payment.id %}" onsubmit="return confirm('Reject this payment submission?')">
+              {% csrf_token %}<input type="hidden" name="action" value="reject"><label class="verify-action-title" for="reject-reason-{{ payment.id }}">Reject payment</label><textarea class="form-control" id="reject-reason-{{ payment.id }}" name="rejection_reason" rows="2" placeholder="Explain what needs correction" required></textarea><div class="verify-attest" aria-hidden="true">The customer can correct the details and submit again.</div><button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-x-circle me-1"></i>Reject Payment</button>
+            </form>
+          </div>
+        {% else %}<div class="verify-final"><i class="bi bi-lock me-1"></i>Final decision recorded. This payment cannot be changed.</div>{% endif %}
+      </article>
+    {% empty %}
+      <div class="verify-empty"><i class="bi bi-receipt"></i><strong>No payment requests found</strong><div class="mt-1">New customer submissions for your products will appear here.</div></div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}<nav class="verify-pagination" aria-label="Payment pages"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div class="d-flex gap-2">{% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&status={{ status|urlencode }}&q={{ q|urlencode }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&status={{ status|urlencode }}&q={{ q|urlencode }}">Next</a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

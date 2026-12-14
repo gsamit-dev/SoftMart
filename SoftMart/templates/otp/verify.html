@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Verify Your Email{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="text-align:center;max-width:480px;">
+
+    <div style="font-size:3rem;margin-bottom:12px;">📧</div>
+    <h2 style="margin:0 0 8px;">Verify Your Email</h2>
+    <p style="color:var(--text-muted);font-size:0.92rem;margin:0 0 6px;">
+      We sent a 6-digit code to
+    </p>
+    <p style="font-weight:bold;color:var(--text-main);margin:0 0 20px;">{{ email }}</p>
+
+    <!-- Countdown -->
+    <div style="margin-bottom:20px;">
+      <span style="color:var(--text-muted);font-size:0.88rem;">Code expires in: </span>
+      <span id="countdown" style="font-weight:bold;color:#7cc7ff;font-size:1rem;">05:00</span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="otp-inputs" style="margin-bottom:20px;">
+        <input type="text" name="d1" maxlength="1" autofocus inputmode="numeric" />
+        <input type="text" name="d2" maxlength="1" inputmode="numeric" />
+        <input type="text" name="d3" maxlength="1" inputmode="numeric" />
+        <input type="text" name="d4" maxlength="1" inputmode="numeric" />
+        <input type="text" name="d5" maxlength="1" inputmode="numeric" />
+        <input type="text" name="d6" maxlength="1" inputmode="numeric" />
+      </div>
+      <button type="submit" class="primary-button full-width">Verify & Continue</button>
+    </form>
+
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+      <p style="color:var(--text-muted);font-size:0.85rem;margin:0 0 10px;">Didn't receive the code?</p>
+      <form method="post" action="{% url 'otp:resend' %}">{% csrf_token %}<button type="submit" class="secondary-button">Resend OTP</button></form>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  {% if expires_at %}
+  (function () {
+    var expiry = new Date("{{ expires_at }}");
+    var el = document.getElementById('countdown');
+    function tick() {
+      var diff = Math.max(0, Math.floor((expiry - Date.now()) / 1000));
+      var m = String(Math.floor(diff / 60)).padStart(2, '0');
+      var s = String(diff % 60).padStart(2, '0');
+      el.textContent = m + ':' + s;
+      if (diff === 0) { el.textContent = 'Expired'; el.style.color = '#ff9d9d'; return; }
+      setTimeout(tick, 1000);
+    }
+    tick();
+  })();
+  {% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try{const t=localStorage.getItem('softmart-theme')||localStorage.getItem('theme')||localStorage.getItem('softmart-admin-theme')||'dark';document.documentElement.dataset.theme=t==='light'?'light':'dark';document.documentElement.dataset.adminTheme=document.documentElement.dataset.theme}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.adminTheme='dark'}</script>
+  <title>{% block title %}Seller Inventory{% endblock %} · SoftMart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root{--navy:#12213b;--blue:#5e7bff;--ink:#1d2939;--muted:#667085;--line:#e5eaf2;--bg:#f4f6fb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI',Arial,sans-serif}
+    .seller-sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:linear-gradient(180deg,#101e37,#172946);color:white;overflow:auto;z-index:1035;padding:18px 12px;transition:transform .2s}
+    .seller-brand{display:flex;align-items:center;gap:11px;padding:7px 12px 20px;border-bottom:1px solid #ffffff19;color:#fff;text-decoration:none}
+    .seller-brand-mark{height:37px;width:37px;border-radius:12px;background:linear-gradient(135deg,#5e7bff,#8c66e8);display:grid;place-items:center;font-weight:800}
+    .seller-brand small{display:block;color:#aab8d1;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+    .seller-nav-label{padding:19px 12px 6px;color:#91a2be;text-transform:uppercase;font-size:10px;letter-spacing:.12em;font-weight:700}
+    .seller-sidebar a.nav-link{display:flex;align-items:center;gap:10px;border-radius:9px;color:#cbd5e1;padding:9px 12px;font-size:13px;margin:2px 0;text-decoration:none}
+    .seller-sidebar a.nav-link:hover,.seller-sidebar a.nav-link.active{background:#ffffff16;color:#fff}.seller-sidebar a.nav-link i{width:17px}
+    .seller-topbar{height:66px;position:fixed;top:0;left:260px;right:0;background:#fff;border-bottom:1px solid var(--line);z-index:1020;display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+    .seller-topbar strong{font-size:16px}.seller-topbar .identity{color:var(--muted);font-size:13px}
+    .seller-main{margin-left:260px;padding:91px 28px 36px;min-height:100vh}
+    .seller-card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 8px #18284708}
+    .seller-card-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .seller-card-body{padding:20px}.seller-stat{padding:19px 20px}.seller-stat .num{font-size:27px;font-weight:750;line-height:1.15}.seller-stat .caption{font-size:12px;color:var(--muted);margin-top:5px}
+    .seller-table{margin:0;vertical-align:middle}.seller-table th{font-size:11px;color:#667085;text-transform:uppercase;letter-spacing:.06em;background:#f8faff;white-space:nowrap}.seller-table td,.seller-table th{padding:12px 15px;border-color:#edf0f5}
+    .status-pill{display:inline-flex;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700;background:#eef2f7;color:#475467}.status-published,.status-available,.status-assigned,.status-paid,.status-completed{background:#e9f8ef;color:#138348}.status-pending,.status-reserved{background:#fff5db;color:#9a6900}.status-rejected,.status-archived,.status-expired,.status-cancelled{background:#ffeded;color:#b42318}
+    .seller-sidebar .logout-button{width:100%;border:0;background:transparent;text-align:left;color:#cbd5e1;padding:9px 12px;font-size:13px;border-radius:9px}.seller-sidebar .logout-button:hover{background:#ffffff16;color:#fff}
+    @media(max-width:991px){.seller-sidebar{transform:translateX(-100%)}.seller-sidebar.open{transform:translateX(0)}.seller-topbar{left:0;padding:0 15px}.seller-main{margin-left:0;padding:84px 15px 28px}}
+  </style>
+  <link rel="stylesheet" href="{% static 'css/shared-ui.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="inventory-shell">
+<aside id="sellerSidebar" class="seller-sidebar">
+  <a class="seller-brand" href="{% url 'sellers:inventory_dashboard' %}"><span class="seller-brand-mark">S</span><span><strong>SoftMart</strong><small>Seller Inventory</small></span></a>
+  <nav>
+    <div class="seller-nav-label">Inventory</div>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_dashboard' %}active{% endif %}" href="{% url 'sellers:inventory_dashboard' %}"><i class="bi bi-speedometer2"></i> Inventory dashboard</a>
+    <a class="nav-link" href="{% url 'dashboard:home' %}"><i class="bi bi-columns-gap"></i> Dashboard</a>
+    <div class="seller-nav-label">Products</div>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_products' %}active{% endif %}" href="{% url 'sellers:inventory_products' %}"><i class="bi bi-grid"></i> All products</a>
+    <a class="nav-link" href="{% url 'sellers:inventory_product_add' %}?type=catalog"><i class="bi bi-plus-circle"></i> Add license product</a>
+    <a class="nav-link" href="{% url 'sellers:inventory_product_add' %}?type=soft"><i class="bi bi-cloud-arrow-up"></i> Add software product</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_categories' %}active{% endif %}" href="{% url 'sellers:inventory_categories' %}"><i class="bi bi-tags"></i> Product categories</a>
+    <div class="seller-nav-label">Stock & licenses</div>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_stock' %}active{% endif %}" href="{% url 'sellers:inventory_stock' %}"><i class="bi bi-boxes"></i> License stock</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_licenses' %}active{% endif %}" href="{% url 'sellers:inventory_licenses' %}"><i class="bi bi-key"></i> License management</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_license_manage' %}active{% endif %}" href="{% url 'sellers:inventory_license_manage' %}"><i class="bi bi-key-fill"></i> Add / manage keys</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_products' and request.GET.type == 'soft' %}active{% endif %}" href="{% url 'sellers:inventory_products' %}?type=soft"><i class="bi bi-plus-square"></i> Add license keys</a>
+    <div class="seller-nav-label">Sales & reporting</div>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_sales' %}active{% endif %}" href="{% url 'sellers:inventory_sales' %}"><i class="bi bi-graph-up"></i> Sales history</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_orders' or request.resolver_match.url_name == 'inventory_order_detail' %}active{% endif %}" href="{% url 'sellers:inventory_orders' %}"><i class="bi bi-receipt"></i> Order history</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_payment_reviews' %}active{% endif %}" href="{% url 'sellers:inventory_payment_reviews' %}"><i class="bi bi-credit-card-2-front"></i> Payment verification</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'seller_customers' or request.resolver_match.url_name == 'seller_customer_detail' %}active{% endif %}" href="{% url 'sellers:seller_customers' %}"><i class="bi bi-people"></i> Your customers</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'inventory_reports' %}active{% endif %}" href="{% url 'sellers:inventory_reports' %}"><i class="bi bi-bar-chart"></i> Inventory reports</a>
+    <div class="seller-nav-label">Marketplace</div>
+    <a class="nav-link" href="{% url 'catalog:home' %}"><i class="bi bi-house"></i> View storefront</a>
+    <a class="nav-link" href="{% url 'catalog:products' %}"><i class="bi bi-window"></i> Software</a>
+    <a class="nav-link" href="{% url 'products:list' %}"><i class="bi bi-grid"></i> App Store</a>
+    <a class="nav-link" href="{% url 'catalog:support_chat' %}"><i class="bi bi-chat-dots"></i> Support</a>
+    <div class="seller-nav-label">Account</div>
+    <a class="nav-link {% if request.resolver_match.url_name == 'payment_settings' %}active{% endif %}" href="{% url 'sellers:payment_settings' %}"><i class="bi bi-wallet2"></i> Payment settings</a>
+    <a class="nav-link" href="{% url 'catalog:wishlist' %}"><i class="bi bi-heart"></i> Wishlist</a>
+    <a class="nav-link" href="{% url 'cart:cart' %}"><i class="bi bi-cart"></i> Cart</a>
+    <a class="nav-link" href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i> Notifications</a>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="logout-button" type="submit"><i class="bi bi-box-arrow-right" style="width:17px;display:inline-block"></i> Logout</button></form>
+  </nav>
+</aside>
+<header class="seller-topbar"><div class="d-flex align-items-center gap-3"><button class="btn btn-light d-lg-none" onclick="document.getElementById('sellerSidebar').classList.toggle('open')" aria-label="Toggle navigation"><i class="bi bi-list"></i></button><strong>{% block page_title %}Inventory dashboard{% endblock %}</strong></div><div class="identity d-flex align-items-center gap-3"><span>{{ request.user.full_name|default:request.user.email }}</span><button class="theme-control" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><i class="bi bi-sun-fill" data-theme-icon></i></button><a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:home' %}">Account</a></div></header>
+<main class="seller-main">
+  {% if messages %}{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">{{ message }}<button class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}{% endif %}
+  {% block inventory_content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/theme.js' %}?v=2"></script>
+{% block extra_js %}{% endblock %}
+</body></html>

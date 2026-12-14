@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block extra_head %}
+<style>
+  .profile-view-page{--profile-accent:#7cc7ff;padding-top:38px;padding-bottom:64px}
+  .profile-view-wrap{max-width:920px}
+  .profile-view-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}
+  .profile-view-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border:1px solid rgba(124,199,255,.22);border-radius:999px;background:rgba(124,199,255,.07);color:var(--text-link);font-size:.72rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+  .profile-view-heading h1{margin:0;color:var(--text-main);font-size:clamp(1.8rem,4vw,2.35rem);font-weight:800;letter-spacing:-.04em}
+  .profile-view-heading p{margin:7px 0 0;color:var(--text-muted);font-size:.9rem}
+  .profile-view-card{overflow:hidden;border:1px solid var(--border);border-radius:19px;background:var(--bg-card-solid);box-shadow:0 18px 48px rgba(0,0,0,.12)}
+  .profile-view-identity{display:flex;align-items:center;gap:17px;padding:24px;border-bottom:1px solid var(--border);background:linear-gradient(110deg,rgba(124,199,255,.08),transparent 68%)}
+  .profile-view-avatar{display:grid;place-items:center;flex-shrink:0;width:78px;height:78px;overflow:hidden;border:2px solid rgba(124,199,255,.4);border-radius:23px;background:linear-gradient(135deg,rgba(124,199,255,.2),rgba(146,134,255,.2));color:var(--text-main);font-size:1.8rem;font-weight:800}
+  .profile-view-avatar img{width:100%;height:100%;object-fit:cover}
+  .profile-view-name{min-width:0;flex:1}.profile-view-name h2{margin:0;color:var(--text-main);font-size:1.15rem;font-weight:800;overflow-wrap:anywhere}
+  .profile-view-name p{margin:4px 0 0;color:var(--text-muted);font-size:.86rem;overflow-wrap:anywhere}
+  .profile-role-pill{display:inline-flex;margin-top:9px;padding:4px 9px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-link);font-size:.71rem;font-weight:750}
+  .profile-view-section{padding:21px 24px;border-bottom:1px solid var(--border)}
+  .profile-view-section:last-child{border-bottom:0}
+  .profile-view-section-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .profile-view-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(124,199,255,.2);border-radius:10px;background:rgba(124,199,255,.08);color:var(--profile-accent)}
+  .profile-view-section-head h3{margin:0;color:var(--text-main);font-size:.92rem;font-weight:750}
+  .profile-view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .profile-view-field{min-width:0;padding:12px 13px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card)}
+  .profile-view-field.full{grid-column:1/-1}
+  .profile-view-field span{display:block;margin-bottom:5px;color:var(--text-muted);font-size:.69rem;font-weight:750;letter-spacing:.065em;text-transform:uppercase}
+  .profile-view-field strong{display:block;color:var(--text-main);font-size:.86rem;font-weight:650;overflow-wrap:anywhere;white-space:pre-line}
+  .profile-view-field strong.empty{color:var(--text-muted);font-weight:450}
+  .profile-view-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+  .profile-view-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border-radius:10px;font-size:.83rem;font-weight:700;text-decoration:none}
+  .profile-edit-action{background:linear-gradient(100deg,#7cc7ff,#9286ff);color:#071326}
+  .profile-password-action{border:1px solid var(--border);background:var(--bg-card);color:var(--text-main)}
+  .profile-edit-action:hover,.profile-password-action:hover{filter:brightness(1.07);color:inherit}
+  @media(max-width:620px){.profile-view-page{padding-top:25px}.profile-view-heading{align-items:flex-start;flex-direction:column}.profile-view-identity{align-items:flex-start;padding:18px;gap:13px}.profile-view-avatar{width:62px;height:62px;border-radius:18px}.profile-view-section{padding:18px}.profile-view-grid{grid-template-columns:1fr}.profile-view-field.full{grid-column:auto}.profile-view-actions{width:100%}.profile-view-actions a{flex:1}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="section profile-view-page">
+  <div class="container profile-view-wrap">
+    <header class="profile-view-heading"><div><span class="profile-view-kicker">Account settings</span><h1>My Profile</h1><p>Review your account details and profile information.</p></div></header>
+    <section class="profile-view-card">
+      <div class="profile-view-identity">
+        <div class="profile-view-avatar">{% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="Profile photo for {{ request.user.full_name|default:request.user.email }}" />{% else %}{{ request.user.full_name|default:request.user.email|slice:':1'|upper }}{% endif %}</div>
+        <div class="profile-view-name"><h2>{{ request.user.full_name|default:'Your profile' }}</h2><p>{{ request.user.email }}</p><span class="profile-role-pill">{{ request.user.get_role_display }}</span></div>
+      </div>
+
+      <section class="profile-view-section">
+        <div class="profile-view-section-head"><span class="profile-view-icon"><i class="bi bi-person-lines-fill"></i></span><h3>Personal information</h3></div>
+        <div class="profile-view-grid">
+          <div class="profile-view-field"><span>Full name</span><strong class="{% if not request.user.full_name %}empty{% endif %}">{{ request.user.full_name|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>Email</span><strong>{{ request.user.email }}</strong></div>
+          <div class="profile-view-field"><span>Phone number</span><strong class="{% if not request.user.phone_number %}empty{% endif %}">{{ request.user.phone_number|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>Email verification</span><strong>{% if request.user.is_email_verified %}Verified{% else %}Not verified{% endif %}</strong></div>
+        </div>
+      </section>
+
+      {% if seller_profile %}<section class="profile-view-section">
+        <div class="profile-view-section-head"><span class="profile-view-icon"><i class="bi bi-shop"></i></span><h3>Seller information</h3></div>
+        <div class="profile-view-grid">
+          <div class="profile-view-field"><span>Business name</span><strong>{{ seller_profile.business_name|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>Store name</span><strong>{{ seller_profile.store_name|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>bKash receiving number</span><strong>{{ seller_profile.bkash_number|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>Nagad receiving number</span><strong>{{ seller_profile.nagad_number|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field full"><span>Store description</span><strong class="{% if not seller_profile.description %}empty{% endif %}">{{ seller_profile.description|default:'Not provided' }}</strong></div>
+        </div>
+      </section>{% endif %}
+
+      <section class="profile-view-section">
+        <div class="profile-view-section-head"><span class="profile-view-icon"><i class="bi bi-geo-alt"></i></span><h3>Address &amp; bio</h3></div>
+        <div class="profile-view-grid">
+          <div class="profile-view-field full"><span>Address</span><strong class="{% if not profile.address %}empty{% endif %}">{{ profile.address|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>City</span><strong class="{% if not profile.city %}empty{% endif %}">{{ profile.city|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>Country</span><strong class="{% if not profile.country %}empty{% endif %}">{{ profile.country|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field"><span>Postal code</span><strong class="{% if not profile.postal_code %}empty{% endif %}">{{ profile.postal_code|default:'Not provided' }}</strong></div>
+          <div class="profile-view-field full"><span>Bio</span><strong class="{% if not profile.bio %}empty{% endif %}">{{ profile.bio|default:'Not provided' }}</strong></div>
+        </div>
+      </section>
+    </section>
+    <div class="profile-view-actions"><a class="profile-password-action" href="{% url 'accounts:change_password' %}"><i class="bi bi-shield-lock"></i>Change password</a><a class="profile-edit-action" href="{% url 'accounts:profile_edit' %}"><i class="bi bi-pencil-square"></i>Edit Profile</a></div>
+  </div>
+</section>
+{% endblock %}

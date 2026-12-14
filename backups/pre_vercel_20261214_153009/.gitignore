@@ -1,0 +1,12 @@
+Env/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+media/
+SoftMart/private_media/
+.env
+.env.*
+!.env.example
+*.zip

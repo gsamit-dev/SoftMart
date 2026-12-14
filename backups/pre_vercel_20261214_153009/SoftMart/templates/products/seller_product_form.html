@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <div class="section-head">
+      <h2>{{ heading }}</h2>
+      <a href="{% url 'products:seller_products' %}" class="secondary-button">← Back</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <!-- ── Basic Info ── -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:28px;margin-bottom:20px;">
+        <h3 style="margin:0 0 20px;font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Basic Information</h3>
+
+        <div class="field">
+          <label>Product Title *</label>
+          {{ form.title }}
+          {% if form.title.errors %}<div style="color:var(--alert-error-color);font-size:.85rem;margin-top:4px;">{{ form.title.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="field">
+          <label>Short Description <span style="color:var(--text-muted);font-size:.82rem;">(shown on product cards)</span></label>
+          {{ form.short_description }}
+          {% if form.short_description.errors %}<div style="color:var(--alert-error-color);font-size:.85rem;margin-top:4px;">{{ form.short_description.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="field">
+          <label>Full Description</label>
+          {{ form.description }}
+          {% if form.description.errors %}<div style="color:var(--alert-error-color);font-size:.85rem;margin-top:4px;">{{ form.description.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="field">
+            <label>Category <span style="color:var(--text-muted);font-size:.82rem;">(auto-detected if blank)</span></label>
+            {{ form.category }}
+          </div>
+          <div class="field">
+            <label>Operating System</label>
+            {{ form.operating_system }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Pricing ── -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:28px;margin-bottom:20px;">
+        <h3 style="margin:0 0 20px;font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Pricing</h3>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="field">
+            <label>Price (BDT) *</label>
+            {{ form.price }}
+            {% if form.price.errors %}<div style="color:var(--alert-error-color);font-size:.85rem;margin-top:4px;">{{ form.price.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label>Discount Price (BDT) <span style="color:var(--text-muted);font-size:.82rem;">(optional)</span></label>
+            {{ form.discount_price }}
+            {% if form.discount_price.errors %}<div style="color:var(--alert-error-color);font-size:.85rem;margin-top:4px;">{{ form.discount_price.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── License Info ── -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:28px;margin-bottom:20px;">
+        <h3 style="margin:0 0 20px;font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">License & Version</h3>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+          <div class="field">
+            <label>Version</label>
+            {{ form.version }}
+          </div>
+          <div class="field">
+            <label>License Type</label>
+            {{ form.license_type }}
+          </div>
+          <div class="field">
+            <label>Duration (days)</label>
+            {{ form.duration_days }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Media ── -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:28px;margin-bottom:20px;">
+        <h3 style="margin:0 0 20px;font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Media & Files</h3>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="field">
+            <label>Product Image</label>
+            {% if form.instance.image %}
+              <img id="img-preview" src="{{ form.instance.image.url }}" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;" />
+            {% else %}
+              <img id="img-preview" src="" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;display:none;" />
+            {% endif %}
+            {{ form.image }}
+            {% if form.image.errors %}<div style="color:var(--alert-error-color);font-size:.85rem;margin-top:4px;">{{ form.image.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="field">
+            <label>Application File (ZIP / EXE) *</label>
+            {% if form.instance.file %}
+              <div style="padding:10px 14px;background:rgba(132,243,176,.08);border:1px solid rgba(132,243,176,.2);border-radius:10px;margin-bottom:10px;font-size:.85rem;color:#84f3b0;">
+                ✓ File uploaded: {{ form.instance.file.name|slice:"25:" }}
+              </div>
+            {% endif %}
+            {{ form.file }}
+            {% if form.file.errors %}<div style="color:var(--alert-error-color);font-size:.85rem;margin-top:4px;">{{ form.file.errors.0 }}</div>{% endif %}
+            <p style="font-size:.8rem;color:var(--text-muted);margin-top:6px;">Customers can only download after purchase & device authorization.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Features ── -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:28px;margin-bottom:20px;">
+        <h3 style="margin:0 0 6px;font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Product Features</h3>
+        <p style="color:var(--text-muted);font-size:.88rem;margin:0 0 16px;">Key bullet points shown on the product page.</p>
+
+        {{ formset.management_form }}
+        {% for ff in formset %}
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+            {{ ff.text }}
+            {% if ff.instance.pk %}
+              <label style="display:flex;align-items:center;gap:4px;font-size:.82rem;color:var(--alert-error-color);white-space:nowrap;">
+                {{ ff.DELETE }} Delete
+              </label>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- ── Publish ── -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:28px;margin-bottom:28px;">
+        <h3 style="margin:0 0 16px;font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Visibility</h3>
+        <div class="field" style="margin:0;">
+          <label>Status</label>
+          {{ form.status }}
+          <p style="font-size:.82rem;color:var(--text-muted);margin-top:6px;">Set to <strong>Published</strong> to make it visible to customers.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="primary-button" style="padding:12px 32px;">Save Product</button>
+        <a href="{% url 'products:seller_products' %}" class="secondary-button" style="padding:12px 24px;">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  var imgInput = document.querySelector('input[name="image"]');
+  var preview = document.getElementById('img-preview');
+  if (imgInput && preview) {
+    imgInput.addEventListener('change', function () {
+      if (this.files && this.files[0]) {
+        preview.src = URL.createObjectURL(this.files[0]);
+        preview.style.display = 'block';
+      }
+    });
+  }
+</script>
+{% endblock %}

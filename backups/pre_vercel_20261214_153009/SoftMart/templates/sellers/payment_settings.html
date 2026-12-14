@@ -1,0 +1,15 @@
+{% extends 'sellers/inventory/base.html' %}
+{% block title %}Payment Settings{% endblock %}
+{% block page_title %}Payment Settings{% endblock %}
+{% block inventory_content %}
+<h1 class="h3 mb-1">Manual Payment Settings</h1>
+<p class="text-secondary mb-4">Choose which payment methods customers can use and set the account number shown at checkout.</p>
+<div class="seller-card"><div class="seller-card-body"><form method="post">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-4">
+    <div class="col-md-6"><div class="form-check mb-2">{{ form.bkash_enabled }}<label class="form-check-label" for="{{ form.bkash_enabled.id_for_label }}">Accept bKash payments</label></div><label class="form-label" for="{{ form.bkash_number.id_for_label }}">bKash number</label>{{ form.bkash_number }}{{ form.bkash_number.errors }}</div>
+    <div class="col-md-6"><div class="form-check mb-2">{{ form.nagad_enabled }}<label class="form-check-label" for="{{ form.nagad_enabled.id_for_label }}">Accept Nagad payments</label></div><label class="form-label" for="{{ form.nagad_number.id_for_label }}">Nagad number</label>{{ form.nagad_number }}{{ form.nagad_number.errors }}</div>
+  </div>
+  <button class="btn btn-primary mt-4">Save payment settings</button>
+</form></div></div>
+{% endblock %}

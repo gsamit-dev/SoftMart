@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | {{ site_settings.site_name|default:'SoftMart' }}{% endblock %}
+{% block content %}
+<section class="section-wrap" style="padding:48px 0;max-width:900px"><span class="eyebrow">{{ site_settings.site_name|default:'SoftMart' }}</span><h1>{{ page_title }}</h1><div class="panel panel-body" style="white-space:pre-wrap;line-height:1.8">{{ page_content|default:'This page has not been published yet.' }}</div></section>
+{% endblock %}

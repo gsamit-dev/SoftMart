@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}My Downloads | SoftMart{% endblock %}
+{% block extra_head %}
+<style>
+  .downloads-page{--dl-accent:#7cc7ff;--dl-mint:#45e5bd;padding:42px 0 72px}
+  .downloads-wrap{max-width:1120px}
+  .downloads-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px;padding:30px;border:1px solid rgba(124,199,255,.22);border-radius:22px;background:linear-gradient(115deg,rgba(36,89,153,.22),rgba(92,83,172,.14) 58%,rgba(69,229,189,.07)),var(--bg-card-solid);box-shadow:0 16px 44px rgba(0,0,0,.1)}
+  .downloads-hero:after{content:'';position:absolute;z-index:-1;right:-60px;top:-155px;width:300px;height:300px;border:1px solid rgba(124,199,255,.16);border-radius:50%;box-shadow:0 0 0 25px rgba(124,199,255,.025),0 0 0 55px rgba(124,199,255,.018)}
+  .downloads-hero-copy{min-width:0}.downloads-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:6px 10px;border:1px solid rgba(124,199,255,.24);border-radius:999px;background:rgba(124,199,255,.08);color:var(--text-link);font-size:.7rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+  .downloads-kicker:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--dl-mint);box-shadow:0 0 10px var(--dl-mint)}
+  .downloads-hero h1{margin:0;color:var(--text-main);font-size:clamp(1.8rem,4vw,2.45rem);font-weight:820;letter-spacing:-.045em}.downloads-hero p{margin:7px 0 0;color:var(--text-muted);font-size:.9rem}
+  .downloads-actions{display:flex;flex-wrap:wrap;gap:9px;flex-shrink:0}.downloads-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:9px 14px;border:1px solid var(--border);border-radius:11px;background:var(--bg-card);color:var(--text-main);font-size:.8rem;font-weight:750;text-decoration:none;transition:transform .18s,border-color .18s,filter .18s}.downloads-btn:hover{transform:translateY(-1px);border-color:rgba(124,199,255,.55);color:var(--text-main)}.downloads-btn-primary{border-color:transparent;background:linear-gradient(105deg,#7cc7ff,#9286ff);color:#071326}.downloads-btn-primary:hover{color:#071326;filter:brightness(1.06)}
+  .downloads-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;color:var(--text-muted);font-size:.78rem}.downloads-summary strong{color:var(--text-main)}
+  .purchase-list{display:grid;gap:15px}.purchase-card{overflow:hidden;border:1px solid var(--border);border-radius:18px;background:var(--bg-card-solid);box-shadow:0 12px 34px rgba(0,0,0,.09);transition:border-color .18s,transform .18s}.purchase-card:hover{border-color:rgba(124,199,255,.32);transform:translateY(-1px)}
+  .purchase-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;border-bottom:1px solid var(--border);background:linear-gradient(105deg,rgba(124,199,255,.055),transparent 70%)}.purchase-product{display:flex;align-items:center;gap:13px;min-width:0}.purchase-image{display:grid;place-items:center;flex-shrink:0;width:54px;height:54px;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:linear-gradient(140deg,rgba(124,199,255,.14),rgba(146,134,255,.13));color:var(--text-link);font-size:1.15rem;font-weight:800}.purchase-image img{width:100%;height:100%;object-fit:cover}.purchase-title{min-width:0}.purchase-title h2{margin:0;color:var(--text-main);font-size:.98rem;font-weight:780;overflow-wrap:anywhere}.purchase-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;color:var(--text-muted);font-size:.73rem}.purchase-meta span{display:inline-flex;align-items:center;gap:5px}.purchase-meta strong{color:var(--text-main);font-weight:700}
+  .status-badge{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;padding:7px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-muted);font-size:.7rem;font-weight:760;white-space:nowrap}.status-badge:before{content:'';width:7px;height:7px;border-radius:50%;background:#94a3b8}.status-approved{border-color:rgba(69,229,189,.25);background:rgba(69,229,189,.07);color:#45e5bd}.status-approved:before{background:#45e5bd}.status-waiting{border-color:rgba(250,204,21,.25);background:rgba(250,204,21,.07);color:#e8bd46}.status-waiting:before{background:#e8bd46}.status-rejected,.status-revoked,.status-expired{border-color:rgba(255,120,120,.24);background:rgba(255,120,120,.07);color:#ff8585}.status-rejected:before,.status-revoked:before,.status-expired:before{background:#ff8585}
+  .purchase-body{padding:18px 20px}.purchase-status-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;color:var(--text-muted);font-size:.76rem}.purchase-status-line strong{color:var(--text-main)}
+  .license-stack{display:grid;gap:10px}.license-panel{padding:14px;border:1px solid var(--border);border-radius:13px;background:linear-gradient(135deg,rgba(124,199,255,.045),transparent 65%),var(--bg-card)}.license-panel-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}.license-label{color:var(--text-muted);font-size:.7rem;font-weight:750;letter-spacing:.055em;text-transform:uppercase}.license-expiry{margin-top:5px;color:var(--text-muted);font-size:.73rem}.license-expiry strong{color:var(--text-main);font-weight:680}
+  .key-row{display:flex;align-items:center;gap:9px;min-width:0}.license-key{display:block;min-width:0;flex:1;overflow:auto;padding:10px 12px;border:1px solid rgba(124,199,255,.19);border-radius:10px;background:rgba(124,199,255,.055);color:var(--text-link);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86rem;letter-spacing:.045em;white-space:nowrap;scrollbar-width:thin}.copy-key{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;min-height:38px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;background:var(--bg-card-solid);color:var(--text-main);font-size:.74rem;font-weight:730;cursor:pointer;transition:border-color .15s,background .15s}.copy-key:hover{border-color:rgba(124,199,255,.5);background:rgba(124,199,255,.08)}.copy-key[data-copied="true"]{border-color:rgba(69,229,189,.35);color:#45e5bd}
+  .pending-note{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid rgba(250,204,21,.23);border-radius:12px;background:rgba(250,204,21,.055);color:var(--text-muted);font-size:.78rem}.pending-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:rgba(250,204,21,.11);color:#e8bd46;font-weight:800}.pending-note strong{display:block;margin-bottom:2px;color:#e8bd46;font-size:.8rem}.waiting-note{padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--text-muted);font-size:.78rem}
+  .purchase-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding-top:13px;border-top:1px solid var(--border)}.purchase-footer-note{color:var(--text-muted);font-size:.73rem}.download-locked{color:var(--text-muted);font-size:.75rem}
+  .downloads-empty{padding:54px 22px;border:1px dashed var(--border);border-radius:19px;background:var(--bg-card-solid);text-align:center}.empty-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 15px;border:1px solid rgba(124,199,255,.22);border-radius:18px;background:rgba(124,199,255,.08);color:var(--text-link);font-size:1.45rem}.downloads-empty h2{margin:0;color:var(--text-main);font-size:1.12rem;font-weight:780}.downloads-empty p{max-width:400px;margin:7px auto 17px;color:var(--text-muted);font-size:.82rem}
+  @media(max-width:650px){.downloads-page{padding:25px 0 48px}.downloads-hero{align-items:flex-start;flex-direction:column;padding:22px 19px}.downloads-actions{width:100%}.downloads-actions .downloads-btn{flex:1}.purchase-head{align-items:flex-start;padding:15px}.purchase-body{padding:15px}.purchase-meta{gap:4px 9px}.purchase-head>.status-badge{font-size:.64rem;padding:6px 8px}.purchase-status-line{align-items:flex-start;flex-direction:column}.purchase-footer{align-items:flex-start;flex-direction:column}.purchase-footer .downloads-btn{width:100%}}
+  @media(max-width:430px){.purchase-head{gap:10px}.purchase-image{width:45px;height:45px;border-radius:12px}.purchase-title h2{font-size:.88rem}.purchase-head>.status-badge{max-width:118px;white-space:normal;text-align:center}.key-row{align-items:stretch;flex-direction:column}.copy-key{width:100%}.license-panel{padding:11px}.downloads-summary{align-items:flex-start;flex-direction:column}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="downloads-page">
+  <div class="container downloads-wrap">
+    <header class="downloads-hero">
+      <div class="downloads-hero-copy"><span class="downloads-kicker">Customer library</span><h1>My Downloads</h1><p>Your software, payment progress, and license keys in one place.</p></div>
+      <nav class="downloads-actions" aria-label="Downloads actions"><a class="downloads-btn" href="{% url 'dashboard:home' %}"><span aria-hidden="true">←</span> Dashboard</a><a class="downloads-btn downloads-btn-primary" href="{% url 'catalog:products' %}">Browse software <span aria-hidden="true">→</span></a></nav>
+    </header>
+
+    {% if download_rows %}
+      <div class="downloads-summary"><span><strong>{{ download_rows|length }}</strong> product purchase{{ download_rows|length|pluralize }}</span><span>Keys are visible only to the account that placed the order.</span></div>
+      <div class="purchase-list">
+        {% for row in download_rows %}
+          <article class="purchase-card">
+            <header class="purchase-head">
+              <div class="purchase-product"><div class="purchase-image">{% if row.item.product.image %}<img src="{{ row.item.product.image.url }}" alt="{{ row.item.product.title }}">{% else %}{{ row.item.product.title|slice:':1'|upper }}{% endif %}</div><div class="purchase-title"><h2>{{ row.item.product.title }}</h2><div class="purchase-meta"><span>Order <strong>#{{ row.order.id }}</strong></span><span>Purchased <strong>{{ row.order.created_at|date:'d M Y' }}</strong></span><span>Qty <strong>{{ row.item.quantity }}</strong></span></div></div></div>
+              {% if row.payment_approved %}<span class="status-badge status-approved">Payment approved</span>{% elif row.payment.status == 'rejected' %}<span class="status-badge status-rejected">Payment rejected</span>{% else %}<span class="status-badge status-waiting">Awaiting payment</span>{% endif %}
+            </header>
+            <div class="purchase-body">
+              <div class="purchase-status-line"><span>Payment status <strong>{{ row.payment.get_status_display|default:'Not submitted' }}</strong></span><span>License delivery <strong>{{ row.order.get_license_delivery_status_display }}</strong></span></div>
+              {% if row.payment_approved %}
+                {% if row.licenses %}
+                  <div class="license-stack">
+                    {% for lic in row.licenses %}
+                      <section class="license-panel">
+                        <div class="license-panel-top"><div><div class="license-label">Assigned license key</div><div class="license-expiry">Expires <strong>{{ lic.expires_at|date:'d M Y'|default:'Not set' }}</strong></div></div>
+                          {% if lic.status == 'revoked' %}<span class="status-badge status-revoked">License revoked</span>{% elif lic.status == 'expired' or lic.is_expired %}<span class="status-badge status-expired">License expired</span>{% else %}<span class="status-badge status-approved">{{ lic.get_status_display }}</span>{% endif %}
+                        </div>
+                        {% if lic.customer_key %}<div class="key-row"><code class="license-key">{{ lic.customer_key }}</code>{% if lic.status == 'assigned' and not lic.is_expired %}<button class="copy-key" type="button" data-copy-license="{{ lic.customer_key|escape }}"><span aria-hidden="true">▢</span> Copy key</button>{% endif %}</div>{% else %}<div class="waiting-note">License key is unavailable. Please contact support.</div>{% endif %}
+                      </section>
+                    {% endfor %}
+                  </div>
+                {% elif row.license_pending %}<div class="pending-note"><span class="pending-icon" aria-hidden="true">!</span><div><strong>License Key Pending</strong>Payment is approved. The seller has been notified and the key will appear here when available.</div></div>
+                {% endif %}
+                <footer class="purchase-footer"><span class="purchase-footer-note">Keep your key private and safe.</span>
+                  {% if request.user.role == 'customer' and row.payment_approved %}{% if row.order.status == 'confirmed' or row.order.status == 'completed' or row.order.status == 'paid' %}<a class="downloads-btn" href="{% url 'catalog:product_detail' row.item.product.slug %}#reviews">Write / view reviews</a>{% endif %}{% endif %}
+                  {% if row.item.product.file %}{% if row.can_download %}<a class="downloads-btn downloads-btn-primary" href="{% url 'orders:download' row.item.id %}"><span aria-hidden="true">↓</span> Download software</a>{% elif row.license_pending or row.order.license_delivery_status != 'delivered' %}<span class="download-locked">Payment is approved; waiting for active license delivery.</span>{% else %}<span class="download-locked">Download requires an active license.</span>{% endif %}{% endif %}
+                </footer>
+              {% else %}<div class="waiting-note">Waiting for payment verification. Your license key is hidden and downloads are locked until approval.</div>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="downloads-empty"><div class="empty-icon" aria-hidden="true">↓</div><h2>No purchases yet</h2><p>Once you purchase a product, its download and license details will appear here.</p><a class="downloads-btn downloads-btn-primary" href="{% url 'catalog:products' %}">Explore software <span aria-hidden="true">→</span></a></div>
+    {% endif %}
+  </div>
+</section>
+<script>
+document.querySelectorAll('[data-copy-license]').forEach(button => button.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(button.dataset.copyLicense);
+    button.dataset.copied = 'true';
+    button.innerHTML = '<span aria-hidden="true">✓</span> Copied';
+    window.setTimeout(() => { button.dataset.copied = 'false'; button.innerHTML = '<span aria-hidden="true">▢</span> Copy key'; }, 1800);
+  } catch (_) { button.textContent = 'Copy unavailable'; }
+}));
+</script>
+{% endblock %}

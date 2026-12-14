@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Verify License Key — SoftMart{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:600px;">
+    <div style="margin-bottom:24px;">
+      <a href="{% url 'orders:history' %}" style="color:var(--text-muted);font-size:.88rem;text-decoration:none;">← Back to Orders</a>
+    </div>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:36px 40px;">
+      <h2 style="margin:0 0 8px;">🔑 Verify License Key</h2>
+      <p style="margin:0 0 28px;color:var(--text-muted);font-size:.92rem;">Enter your license key to check its validity and status.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div style="display:flex;gap:10px;">
+          <input
+            type="text"
+            name="key"
+            value="{{ key_input }}"
+            placeholder="XXXXX-XXXXX-XXXXX-XXXXX"
+            autocomplete="off"
+            style="flex:1;background:var(--bg-card-solid);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Courier New',monospace;font-size:.95rem;letter-spacing:1px;"
+          />
+          <button type="submit" class="primary-button" style="padding:12px 24px;white-space:nowrap;">Check Key</button>
+        </div>
+      </form>
+
+      {% if result %}
+      <div style="margin-top:28px;">
+        {% if result.found %}
+          {% with lic=result.license %}
+          <div style="background:{% if lic.is_expired %}rgba(255,157,157,.06){% else %}rgba(132,243,176,.06){% endif %};border:1px solid {% if lic.is_expired %}rgba(255,157,157,.25){% else %}rgba(132,243,176,.25){% endif %};border-radius:14px;padding:24px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+              <span style="font-size:1.5rem;">{% if lic.is_expired %}❌{% else %}✅{% endif %}</span>
+              <strong style="font-size:1.05rem;color:{% if lic.is_expired %}#ff9d9d{% else %}#84f3b0{% endif %};">
+                {% if lic.status == 'revoked' %}Key Revoked{% elif lic.is_expired %}Key Expired{% else %}Key Valid{% endif %}
+              </strong>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:.88rem;">
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 0;color:var(--text-muted);width:40%;">Product</td>
+                <td style="padding:8px 0;color:var(--text-main);font-weight:600;">{% if lic.product %}{{ lic.product.title }}{% else %}{{ lic.soft_product.title }}{% endif %}</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 0;color:var(--text-muted);">Status</td>
+                <td style="padding:8px 0;">
+                  <span style="padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;
+                    background:{% if lic.status == 'assigned' or lic.status == 'used' %}rgba(132,243,176,.12){% else %}rgba(255,157,157,.12){% endif %};
+                    color:{% if lic.status == 'assigned' or lic.status == 'used' %}#84f3b0{% else %}#ff9d9d{% endif %};">
+                    {{ lic.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 0;color:var(--text-muted);">Issued</td>
+                <td style="padding:8px 0;color:var(--text-main);">{{ lic.issued_at|date:"d M Y" }}</td>
+              </tr>
+              {% if lic.expires_at %}
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 0;color:var(--text-muted);">Expires</td>
+                <td style="padding:8px 0;color:{% if lic.is_expired %}#ff9d9d{% else %}var(--text-main){% endif %};">{{ lic.expires_at|date:"d M Y" }}</td>
+              </tr>
+              {% endif %}
+              {% if lic.used_at %}
+              <tr>
+                <td style="padding:8px 0;color:var(--text-muted);">Activated</td>
+                <td style="padding:8px 0;color:var(--text-main);">{{ lic.used_at|date:"d M Y, H:i" }}</td>
+              </tr>
+              {% endif %}
+            </table>
+          </div>
+          {% endwith %}
+        {% else %}
+          <div style="background:rgba(255,157,157,.06);border:1px solid rgba(255,157,157,.25);border-radius:14px;padding:24px;text-align:center;">
+            <div style="font-size:2rem;margin-bottom:10px;">❌</div>
+            <p style="margin:0;color:#ff9d9d;font-weight:600;">Key not found</p>
+            <p style="margin:8px 0 0;color:var(--text-muted);font-size:.85rem;">This key does not belong to your account or does not exist.</p>
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

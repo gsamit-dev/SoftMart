@@ -1,0 +1,36 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block page_title %}Order #{{ order.id }}{% endblock %}
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-header"><h5>Order details</h5><span>{{ order.get_status_display }} · Delivery: {{ order.get_license_delivery_status_display }}</span></div>
+      <div class="table-responsive"><table class="admin-table"><thead><tr><th>Software</th><th>Seller</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>
+        {% for item in items %}<tr><td>{{ item.product.title }}</td><td>{% if item.product.seller %}{{ item.product.seller.full_name|default:item.product.seller.email }}{% else %}Platform{% endif %}{% if item.product.seller %}<br><small>{{ item.product.seller.email }} · {{ item.product.seller.phone_number|default:'No phone' }}</small>{% endif %}</td><td>{{ item.quantity }}</td><td>৳{{ item.unit_price }}</td><td>৳{{ item.line_total|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="5">No order items.</td></tr>{% endfor %}
+      </tbody></table></div><div class="panel-body">Order total: <strong>৳{{ order.total_amount }}</strong></div>
+    </div>
+
+    <div class="panel mt-4"><div class="panel-header"><h5>Payment details</h5><span>{{ payment.get_status_display|default:'No payment record' }}</span></div><div class="panel-body">
+      {% if payment %}<dl class="row mb-0"><dt class="col-sm-4">Method</dt><dd class="col-sm-8">{{ payment.get_payment_method_display }}</dd><dt class="col-sm-4">Amount</dt><dd class="col-sm-8">৳{{ payment.amount }}</dd><dt class="col-sm-4">Sender number</dt><dd class="col-sm-8">{{ payment.sender_number|default:'—' }}</dd><dt class="col-sm-4">Transaction ID</dt><dd class="col-sm-8"><code>{{ payment.transaction_id|default:payment.gateway_reference|default:'—' }}</code></dd><dt class="col-sm-4">Payment time</dt><dd class="col-sm-8">{{ payment.payment_datetime|date:'d M Y H:i'|default:'—' }}</dd><dt class="col-sm-4">Submitted</dt><dd class="col-sm-8">{{ payment.submitted_at|date:'d M Y H:i'|default:'Not submitted' }}</dd>{% if payment.verified_by %}<dt class="col-sm-4">Verified by</dt><dd class="col-sm-8">{{ payment.verified_by.full_name|default:payment.verified_by.email }} · {{ payment.verified_at|date:'d M Y H:i' }}</dd>{% endif %}{% if payment.screenshot %}<dt class="col-sm-4">Screenshot</dt><dd class="col-sm-8"><a href="{% url 'payments:proof' payment.id %}" target="_blank" rel="noopener">View private screenshot</a></dd>{% endif %}{% if payment.verification_notes %}<dt class="col-sm-4">Verification notes</dt><dd class="col-sm-8">{{ payment.verification_notes|linebreaksbr }}</dd>{% endif %}{% if payment.rejection_reason %}<dt class="col-sm-4">Payment rejection reason</dt><dd class="col-sm-8 text-danger">{{ payment.rejection_reason|linebreaksbr }}</dd>{% endif %}</dl>{% if payment.submitted_at and payment.status == 'pending' %}<a class="btn btn-success mt-3" href="{% url 'dashboard:admin_manual_payment_detail' payment.id %}">Review payment</a>{% endif %}{% else %}<p class="mb-0">No payment submitted.</p>{% endif %}
+    </div></div>
+
+    <div class="panel mt-4"><div class="panel-header"><h5>License delivery</h5><span>{{ order.get_license_delivery_status_display }}</span></div><div class="table-responsive"><table class="admin-table"><thead><tr><th>Product</th><th>Customer</th><th>Key preview</th><th>Status</th><th>Expiry</th></tr></thead><tbody>
+      {% for license in licenses %}<tr><td>{{ license.product.title }}</td><td>{{ license.owner.email|default:'—' }}</td><td>{{ license.key_preview }}</td><td>{{ license.get_status_display }}</td><td>{{ license.expires_at|date:'d M Y'|default:'—' }}</td></tr>{% empty %}<tr><td colspan="5">No license rows.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+
+    <div class="panel mt-4"><div class="panel-header"><h5>Order confirmation history</h5></div><div class="panel-body">
+      {% for entry in actions %}<div class="border-bottom py-2"><strong>{{ entry.get_action_display }}</strong><span class="text-muted"> · {% if entry.actor %}{{ entry.actor.full_name|default:entry.actor.email }}{% else %}{{ entry.get_actor_role_display }}{% endif %} · {{ entry.created_at|date:'d M Y H:i' }}</span>{% if entry.note %}<div class="small mt-1">{{ entry.note|linebreaksbr }}</div>{% endif %}</div>{% empty %}<p class="mb-0">No order history recorded yet.</p>{% endfor %}
+    </div></div>
+
+    {% if can_decide or can_cancel or can_complete %}<div class="panel mt-4"><div class="panel-header"><h5>Admin order action</h5></div><div class="panel-body">
+      {% if can_decide %}<form method="post" action="{% url 'dashboard:admin_order_action' order.id %}" class="mb-3">{% csrf_token %}<label class="form-label">Admin note</label><textarea class="form-control mb-2" name="note" rows="2" maxlength="4000"></textarea><label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="confirmed" value="yes" required><span class="form-check-label">I reviewed the order and authorize this action.</span></label><button class="btn btn-success" name="action" value="confirm">Confirm order</button> <button class="btn btn-outline-danger" name="action" value="reject">Reject order</button></form>{% endif %}
+      {% if can_cancel %}<form method="post" action="{% url 'dashboard:admin_order_action' order.id %}" class="d-flex gap-2 align-items-end">{% csrf_token %}<input type="hidden" name="action" value="cancel"><div class="flex-grow-1"><label class="form-label">Cancellation note</label><input class="form-control" name="note" maxlength="4000"></div><button class="btn btn-outline-danger">Cancel order</button></form>{% endif %}
+      {% if can_complete %}<form method="post" action="{% url 'dashboard:admin_order_action' order.id %}" class="mt-3">{% csrf_token %}<input type="hidden" name="action" value="complete"><input type="hidden" name="note" value="Delivery completed"><button class="btn btn-primary">Mark completed</button></form>{% endif %}
+      {% if can_retry_delivery %}<form method="post" action="{% url 'dashboard:admin_order_action' order.id %}" class="mt-3">{% csrf_token %}<input type="hidden" name="action" value="retry_delivery"><button class="btn btn-primary">Retry license delivery</button></form>{% endif %}
+    </div></div>{% endif %}
+  </div>
+
+  <div class="col-lg-4"><div class="panel"><div class="panel-header"><h5>Customer</h5></div><div class="panel-body"><p><strong>{{ order.user.full_name|default:order.user.get_full_name|default:order.user.email }}</strong><br>{{ order.user.email }}<br>Phone: {{ order.user.phone_number|default:'Not provided' }}</p><p class="mb-0">Placed {{ order.created_at|date:'d M Y H:i' }}</p>{% if order.confirmed_by %}<p class="mt-3 mb-0">Confirmed by {{ order.confirmed_by.full_name|default:order.confirmed_by.email }} at {{ order.confirmed_at|date:'d M Y H:i' }}</p>{% elif order.rejected_by %}<p class="mt-3 mb-0">Rejected by {{ order.rejected_by.full_name|default:order.rejected_by.email }} at {{ order.rejected_at|date:'d M Y H:i' }}</p>{% endif %}</div></div></div>
+</div>
+{% endblock %}
