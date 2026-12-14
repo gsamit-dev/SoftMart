@@ -1,0 +1,70 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Customers{% endblock %}
+{% block page_title %}Customer Management{% endblock %}
+{% block admin_content %}
+
+<div class="panel mb-4">
+  <div class="panel-header">
+    <h5><i class="bi bi-people me-2"></i>All Customers</h5>
+    <span class="badge-blue">{{ page_obj.paginator.count }} total</span>
+  </div>
+  <div class="panel-body pb-2">
+    <form method="get" class="row g-2 mb-0">
+      <div class="col-md-6"><input type="search" name="q" value="{{ q }}" placeholder="Search email or name…" class="form-control form-control-sm"/></div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Status</option>
+          <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+          <option value="suspended" {% if status == 'suspended' %}selected{% endif %}>Suspended</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a href="{% url 'dashboard:admin_customers' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="admin-table">
+      <thead><tr><th>Email</th><th>Name</th><th>Phone</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in customers %}
+        <tr>
+          <td style="font-size:.85rem;">{{ u.email }}</td>
+          <td>{{ u.full_name|default:"—" }}</td>
+          <td style="font-size:.82rem;color:#64748b;">{{ u.phone_number|default:"—" }}</td>
+          <td>
+            {% if u.account_status == 'active' %}<span class="badge-green">Active</span>
+            {% else %}<span class="badge-red">{{ u.account_status|capfirst }}</span>{% endif %}
+          </td>
+          <td style="color:#64748b;font-size:.8rem;">{{ u.date_joined|date:"d M Y" }}</td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              <a href="{% url 'dashboard:admin_customer_detail' u.id %}" class="btn btn-sm btn-outline-primary" style="font-size:.75rem;">View</a>
+              {% if u.account_status == 'active' %}
+              <form method="post" action="{% url 'dashboard:admin_customer_action' u.id %}">{% csrf_token %}<input type="hidden" name="action" value="suspend">
+                <button type="submit" class="btn btn-sm btn-outline-danger" style="font-size:.75rem;">Suspend</button>
+              </form>
+              {% else %}
+              <form method="post" action="{% url 'dashboard:admin_customer_action' u.id %}">{% csrf_token %}<input type="hidden" name="action" value="activate">
+                <button type="submit" class="btn btn-sm btn-outline-success" style="font-size:.75rem;">Activate</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:30px;">No customers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="panel-body pt-3 d-flex justify-content-center gap-2">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}" class="btn btn-sm btn-outline-secondary">← Prev</a>{% endif %}
+    <span class="btn btn-sm btn-light disabled">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}" class="btn btn-sm btn-outline-secondary">Next →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

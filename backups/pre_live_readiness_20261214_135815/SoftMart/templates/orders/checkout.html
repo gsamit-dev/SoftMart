@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — SoftMart{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <h2 style="margin-bottom:28px;">Checkout</h2>
+
+    {% if error %}
+    <div class="alert error" style="margin-bottom:20px;">{{ error }}</div>
+    {% endif %}
+    {% if seller_group_count > 1 %}
+    <div class="alert" style="margin-bottom:20px;">Your cart has products from {{ seller_group_count }} sellers. Checkout will create a separate order for each seller, and you will pay each order separately from your order history.</div>
+    {% endif %}
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;">
+
+      <!-- Items list -->
+      <div>
+        <h3 style="margin:0 0 16px;font-size:.95rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Your Items ({{ cart.items.count }})</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
+          {% for item in cart_items %}
+          <div style="display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;">
+            <div style="width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--bg-card-solid);display:flex;align-items:center;justify-content:center;">
+              {% if item.product.image %}<img src="{{ item.product.image.url }}" style="width:100%;height:100%;object-fit:cover;" />
+              {% else %}<span style="font-size:1.4rem;">{{ item.product.title|slice:':1' }}</span>{% endif %}
+            </div>
+            <div>
+              <strong style="font-size:.95rem;">{{ item.product.title }}</strong>
+              <p style="margin:3px 0 0;font-size:.82rem;color:var(--text-muted);">{{ item.product.license_type }} · {{ item.product.get_operating_system_display }}</p>
+            </div>
+            <strong style="color:var(--mint);">{{ item.quantity }} × BDT {{ item.product.get_price }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="background:rgba(69,229,189,.06);border:1px solid rgba(69,229,189,.15);border-radius:12px;padding:16px 20px;font-size:.85rem;color:var(--text-muted);">
+          <p style="margin:0 0 6px;"><strong style="color:var(--text-main);">🔒 Secure Payment</strong></p>
+          <p style="margin:0;">Pay using the bKash or Nagad number shown on the payment page. Your order stays unpaid until the seller or an admin verifies the transfer.</p>
+        </div>
+      </div>
+
+      <!-- Summary & confirm -->
+      <div style="background:var(--bg-card-solid);border:1px solid var(--border);border-radius:18px;padding:24px;position:sticky;top:90px;">
+        <h3 style="margin:0 0 18px;">Order Total</h3>
+        {% for item in cart_items %}
+        <div style="display:flex;justify-content:space-between;font-size:.88rem;color:var(--text-muted);margin-bottom:8px;">
+          <span>{{ item.product.title|truncatechars:24 }} × {{ item.quantity }}</span>
+          <span>BDT {{ item.line_total|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+        <div style="border-top:1px solid var(--border);margin:16px 0;padding-top:16px;display:flex;justify-content:space-between;">
+          <strong>Total</strong>
+          <strong style="font-size:1.25rem;color:var(--mint);">BDT {{ cart_total|floatformat:2 }}</strong>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="primary-button" style="width:100%;padding:13px;font-size:1rem;">{% if seller_group_count > 1 %}Create separate orders{% else %}Confirm & Pay{% endif %} →</button>
+        </form>
+        <a href="{% url 'cart:cart' %}" style="display:block;text-align:center;margin-top:12px;font-size:.85rem;color:var(--text-muted);">← Back to cart</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

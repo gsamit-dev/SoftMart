@@ -1,0 +1,61 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block admin_content %}
+<h2 style="margin:0 0 20px;">Users</h2>
+
+<form method="get" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search email or name…" style="flex:1;min-width:200px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);" />
+  <select name="role" style="padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);">
+    <option value="">All Roles</option>
+    <option value="customer" {% if role == 'customer' %}selected{% endif %}>Customer</option>
+    <option value="seller" {% if role == 'seller' %}selected{% endif %}>Seller</option>
+    <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+  </select>
+  <select name="status" style="padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);">
+    <option value="">All Status</option>
+    <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+    <option value="suspended" {% if status == 'suspended' %}selected{% endif %}>Suspended</option>
+    <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option>
+  </select>
+  <button type="submit" class="primary-button" style="padding:10px 20px;">Filter</button>
+</form>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td style="font-size:.85rem;">{{ u.email }}</td>
+      <td style="font-size:.85rem;">{{ u.full_name|default:"—" }}</td>
+      <td><span style="padding:3px 10px;border-radius:999px;font-size:.8rem;background:rgba(124,199,255,.12);color:#7cc7ff;">{{ u.role }}</span></td>
+      <td>
+        <span style="padding:3px 10px;border-radius:999px;font-size:.8rem;
+          background:{% if u.account_status == 'active' %}rgba(132,243,176,.12){% else %}rgba(255,157,157,.12){% endif %};
+          color:{% if u.account_status == 'active' %}#84f3b0{% else %}#ff9d9d{% endif %};">
+          {{ u.account_status }}
+        </span>
+      </td>
+      <td style="color:var(--text-muted);font-size:.8rem;">{{ u.date_joined|date:"d M Y" }}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          {% if u.account_status == 'active' %}
+          <form method="post" action="{% url 'dashboard:admin_user_action' u.id %}">{% csrf_token %}<input type="hidden" name="action" value="suspend"><button type="submit" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(255,157,157,.4);background:rgba(255,157,157,.1);color:#ff9d9d;font-size:.8rem;cursor:pointer;">Suspend</button></form>
+          {% else %}
+          <form method="post" action="{% url 'dashboard:admin_user_action' u.id %}">{% csrf_token %}<input type="hidden" name="action" value="activate"><button type="submit" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(132,243,176,.4);background:rgba(132,243,176,.1);color:#84f3b0;font-size:.8rem;cursor:pointer;">Activate</button></form>
+          {% endif %}
+          {% if u.role == 'customer' %}
+          <form method="post" action="{% url 'dashboard:admin_user_action' u.id %}">{% csrf_token %}<input type="hidden" name="action" value="make_seller"><button type="submit" style="padding:5px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);font-size:.8rem;cursor:pointer;">→ Seller</button></form>
+          {% elif u.role == 'seller' %}
+          <form method="post" action="{% url 'dashboard:admin_user_action' u.id %}">{% csrf_token %}<input type="hidden" name="action" value="make_customer"><button type="submit" style="padding:5px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);font-size:.8rem;cursor:pointer;">→ Customer</button></form>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:30px;">No users found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

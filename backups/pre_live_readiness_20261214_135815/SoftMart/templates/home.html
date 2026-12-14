@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block title %}SoftMart | Software & Digital Apps{% endblock %}
+
+{% block content %}
+<!-- ── Hero ── -->
+<section class="section-wrap" style="padding:72px 0 52px;">
+  <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;">
+    <div>
+      <span class="eyebrow"><span class="pulse"></span> BANGLADESH'S DIGITAL SOFTWARE MARKETPLACE</span>
+      <h1 style="font-size:clamp(2.6rem,5vw,4rem);line-height:1.08;letter-spacing:-.06em;margin:18px 0;">
+        {% if site_settings and site_settings.homepage_headline %}{{ site_settings.homepage_headline|linebreaksbr }}{% else %}Power your work.<br /><span style="color:var(--mint);">Find your next tool.</span>{% endif %}
+      </h1>
+      <p style="color:var(--muted);font-size:1.05rem;line-height:1.8;max-width:480px;">{% if site_settings and site_settings.homepage_subheadline %}{{ site_settings.homepage_subheadline }}{% else %}Explore software, digital licenses, and apps for productivity, creativity, security, and development — all priced in BDT.{% endif %}</p>
+      <form class="hero-search" method="get" action="{% url 'catalog:products' %}" style="margin-top:28px;">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" name="q" placeholder="Search software, apps, tools…" aria-label="Search software" />
+        <button class="button primary" type="submit">Search</button>
+      </form>
+      <div class="hero-trust" style="margin-top:20px;">
+        <span><b>✓</b> Instant download</span>
+        <span><b>✓</b> License key included</span>
+        <span><b>✓</b> BDT ৳ pricing</span>
+        <span><b>✓</b> Secure payment</span>
+      </div>
+      <div class="hero-stats">
+        <div><strong>{{ featured_products|length }}+</strong><small>Software products</small></div>
+        <div><strong>{{ soft_products|length }}+</strong><small>Apps available</small></div>
+        <div><strong>BDT ৳</strong><small>Local pricing</small></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      {% if site_settings and site_settings.banner %}<img src="{{ site_settings.banner.url }}" alt="" style="width:100%;max-height:170px;object-fit:cover;border-radius:18px">{% endif %}
+      <div class="orb orb-one"></div>
+      <div class="orb orb-two"></div>
+      <div class="floating-card card-back">
+        <span class="app-icon purple">✦</span>
+        <div><b>Software for your workflow</b><small>Explore useful digital tools</small></div>
+      </div>
+      <div class="software-window">
+        <div class="window-top"><span></span><span></span><span></span><i>softmart / marketplace</i></div>
+        <div class="window-body">
+          <div class="window-sidebar"><i></i><i></i><i></i><i></i></div>
+          <div class="window-content">
+            <div class="window-line wide"></div><div class="window-line"></div>
+            <div class="window-tiles"><span>▦</span><span>◈</span><span>⌘</span></div>
+            <div class="window-line wide"></div><div class="window-line short"></div>
+          </div>
+        </div>
+      </div>
+      <div class="floating-card card-front">
+        <span class="app-icon mint">✓</span>
+        <div><b>Instant license delivery</b><small>After secure payment</small></div>
+        <span class="tiny-check">✓</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Categories ── -->
+{% if categories %}
+<section class="section-wrap" style="padding:40px 0;">
+  <div class="section-heading">
+    <div><span class="eyebrow">EXPLORE THE MARKETPLACE</span><h2>Browse by category</h2></div>
+    <a class="text-link" href="{% url 'catalog:products' %}">View all ↗</a>
+  </div>
+  <div class="category-grid">
+    {% for category in categories %}
+    <a class="category-chip" href="{% url 'catalog:products' %}?category={{ category.slug|urlencode }}">
+      <span>{{ category.icon|default:'✧' }}</span>{{ category.name }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Featured Software ── -->
+{% if featured_products %}
+<section class="section-wrap" style="padding:40px 0;">
+  <div class="section-heading">
+    <div><span class="eyebrow">SOFTWARE CATALOG</span><h2>Featured software</h2><p class="section-subtitle">Top-rated digital products with license details.</p></div>
+    <a class="text-link" href="{% url 'catalog:products' %}">View all software ↗</a>
+  </div>
+  <div class="product-grid">
+    {% for product in featured_products %}
+    <article class="product-card">
+      <a class="product-visual market-product-visual" href="{% url 'catalog:product_detail' product.slug %}">
+        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy" />
+        {% else %}<span class="product-logo logo-dev">{{ product.title|slice:':1' }}</span>{% endif %}
+        {% if product.is_featured %}<span class="product-badge">Featured</span>{% endif %}
+        {% if product.discount_price %}<span class="product-badge" style="left:auto;right:12px;background:rgba(255,97,97,.2);color:#ff9d9d;">-{{ product.get_discount_percent }}%</span>{% endif %}
+      </a>
+      <div class="product-info">
+        <span class="product-category">{{ product.category.name }}</span>
+        <h3><a href="{% url 'catalog:product_detail' product.slug %}">{{ product.title }}</a></h3>
+        <p class="product-description">{{ product.short_description|default:product.description|truncatewords:14 }}</p>
+        {% if product.rating_count %}
+        <div class="product-rating">
+          <span class="stars">{% for i in "12345" %}{% if forloop.counter <= product.rating|floatformat:0|add:0 %}★{% else %}☆{% endif %}{% endfor %}</span>
+          <b>{{ product.rating|floatformat:1 }}</b><span class="rating-count">({{ product.rating_count }})</span>
+        </div>
+        {% endif %}
+        <div class="product-bottom">
+          <div class="product-price">
+            BDT {{ product.get_price }}
+            {% if product.discount_price %}<small><s>BDT {{ product.price }}</s></small>{% endif %}
+          </div>
+          {% if product.stock > 0 and product.get_price > 0 %}
+          <form method="post" action="{% url 'cart:add_to_cart' product.id %}">{% csrf_token %}
+            <button class="add-button" type="submit" title="Add to cart">+</button>
+          </form>
+          {% elif product.get_price <= 0 %}<span class="product-badge">Preview only</span>
+          {% else %}<span class="product-badge">Out of stock</span>{% endif %}
+        </div>
+        <a class="details-button" href="{% url 'catalog:product_detail' product.slug %}">View details ↗</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── App Store Banner ── -->
+{% if soft_products %}
+<section class="section-wrap" style="padding:40px 0;">
+  <div class="app-banner">
+    <div class="app-banner-copy">
+      <span class="eyebrow">THE SOFTMART APP STORE</span>
+      <h2>Your everyday apps.<br /><span>All in one place.</span></h2>
+      <p>Desktop software and productivity apps with full compatibility, license, and version details.</p>
+      <a href="{% url 'products:list' %}" class="button primary">Explore apps ↗</a>
+      <small>Secure payment · Instant download · License key included</small>
+    </div>
+    <div class="app-showcase">
+      {% for product in soft_products|slice:':6' %}
+      <a class="app-showcase-icon {% cycle 'blue' 'coral' 'mint' 'violet' 'yellow' 'teal' %}" href="{% url 'products:detail' product.slug %}">
+        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy" />
+        {% else %}{{ product.title|slice:':1' }}{% endif %}
+      </a>
+      {% endfor %}
+      <div class="app-showcase-note"><b>Tools for your workflow</b><span>Browse apps and details</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Recommended Apps ── -->
+<section class="section-wrap" style="padding:20px 0 50px;">
+  <div class="section-heading">
+    <div><span class="eyebrow">APP STORE</span><h2>Popular apps</h2></div>
+    <a class="text-link" href="{% url 'products:list' %}">View all apps ↗</a>
+  </div>
+  <div class="recommend-grid">
+    {% for product in soft_products|slice:':3' %}
+    <a class="recommend-card" href="{% url 'products:detail' product.slug %}">
+      <span class="recommend-symbol blue">{{ product.title|slice:':1' }}</span>
+      <div>
+        <h3>{{ product.title }}</h3>
+        <p>{% if product.category %}{{ product.category.name }}{% else %}Software app{% endif %}</p>
+        <span class="free-label">BDT {{ product.price }}</span>
+      </div>
+      <span>↗</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── AI Recommended Products ── -->
+{% if recommended_products %}
+<section class="section-wrap" style="padding:20px 0 50px;">
+  <div class="section-heading">
+    <div><span class="eyebrow">AI POWERED</span><h2>{% if request.user.is_authenticated %}Recommended for you{% else %}Top picks{% endif %}</h2><p class="section-subtitle">{% if request.user.is_authenticated %}Based on your purchase history{% else %}Most popular apps this week{% endif %}</p></div>
+    <a class="text-link" href="{% url 'products:list' %}">View all ↗</a>
+  </div>
+  <div class="recommend-grid">
+    {% for product in recommended_products|slice:':6' %}
+    <a class="recommend-card" href="{% url 'products:detail' product.slug %}">
+      {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.title }}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;" loading="lazy" />
+      {% else %}
+      <span class="recommend-symbol blue">{{ product.title|slice:':1' }}</span>
+      {% endif %}
+      <div>
+        <h3>{{ product.title }}</h3>
+        <p>{% if product.category %}{{ product.category.name }}{% else %}Software app{% endif %}</p>
+        <span class="free-label">BDT {{ product.get_price }}</span>
+      </div>
+      <span>↗</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Seller CTA ── -->
+<section class="seller-cta section-wrap">
+  <div>
+    <span class="eyebrow">FOR SOFTWARE SELLERS</span>
+    <h2>Start selling your digital products.</h2>
+    <p>List your software, set your price, and reach customers across Bangladesh. Instant license delivery included.</p>
+  </div>
+  <a class="button secondary" href="{% url 'products:seller_products' %}">Open seller workspace ↗</a>
+</section>
+{% endblock %}

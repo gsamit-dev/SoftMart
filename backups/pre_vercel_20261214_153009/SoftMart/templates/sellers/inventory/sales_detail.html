@@ -1,0 +1,25 @@
+{% extends 'sellers/inventory/base.html' %}
+{% block title %}Sale details{% endblock %}{% block page_title %}Sale details{% endblock %}
+{% block inventory_content %}
+<a href="{% url 'sellers:inventory_sales' %}" class="text-decoration-none">← Back to sales</a>
+<h1 class="h3 mt-2 mb-4">Sale details</h1>
+<div class="seller-card p-4"><dl class="row mb-0">
+{% if product_type == 'catalog' %}
+<dt class="col-sm-3">Order</dt><dd class="col-sm-9"><a href="{% url 'sellers:inventory_order_detail' item.order_id %}">#{{ item.order_id }}</a></dd>
+<dt class="col-sm-3">Product</dt><dd class="col-sm-9">{{ item.product_title }}</dd>
+<dt class="col-sm-3">Customer</dt><dd class="col-sm-9">{{ item.customer_email }}</dd>
+<dt class="col-sm-3">Quantity</dt><dd class="col-sm-9">{{ item.quantity }}</dd>
+<dt class="col-sm-3">Amount</dt><dd class="col-sm-9">৳{{ item.amount|floatformat:2 }}</dd>
+<dt class="col-sm-3">Order status</dt><dd class="col-sm-9">{{ item.status_label }}</dd>
+{% else %}
+<dt class="col-sm-3">Purchase reference</dt><dd class="col-sm-9">SP-{{ purchase.id }}</dd>
+<dt class="col-sm-3">Product</dt><dd class="col-sm-9">{{ purchase.product__title }}</dd>
+<dt class="col-sm-3">Customer</dt><dd class="col-sm-9">{{ purchase.buyer__email }}</dd>
+<dt class="col-sm-3">Amount</dt><dd class="col-sm-9">৳{{ purchase.amount_paid|floatformat:2 }}</dd>
+<dt class="col-sm-3">Payment</dt><dd class="col-sm-9">{% if purchase.is_paid %}Paid{% else %}Pending{% endif %}</dd>
+<dt class="col-sm-3">License delivery</dt><dd class="col-sm-9">{% if purchase.license_issued %}Issued{% else %}Not issued{% endif %}</dd>
+<dt class="col-sm-3">Activation</dt><dd class="col-sm-9">{% if activation.is_active %}Active{% elif activation %}Inactive / expired{% else %}Not activated{% endif %}</dd>
+<dt class="col-sm-3">Expiration</dt><dd class="col-sm-9">{{ activation.expires_at|date:'M j, Y'|default:'—' }}</dd>
+{% endif %}</dl></div>
+{% if licenses %}<div class="seller-card mt-4"><div class="seller-card-head"><h2 class="h5 mb-0">Issued license records</h2></div><div class="table-responsive"><table class="table seller-table"><thead><tr><th>Masked key</th><th>Status</th><th>Expiration</th></tr></thead><tbody>{% for l in licenses %}<tr><td>{{ l.key_preview }}</td><td>{{ l.status }}</td><td>{{ l.expires_at|date:'M j, Y'|default:'—' }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Manual Payment — SoftMart{% endblock %}
+{% block extra_head %}
+<style>
+  .payment-checkout{--checkout-accent:#7cc7ff;--checkout-mint:#45e5bd;padding-top:42px;padding-bottom:72px}
+  .payment-checkout .checkout-wrap{max-width:1040px}
+  .checkout-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;color:var(--text-muted);text-decoration:none;font-size:.9rem}
+  .checkout-back:hover{color:var(--text-main)}
+  .checkout-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
+  .checkout-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;padding:6px 11px;border:1px solid rgba(124,199,255,.25);border-radius:999px;background:rgba(124,199,255,.07);color:var(--text-link);font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .checkout-kicker:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--checkout-mint);box-shadow:0 0 12px var(--checkout-mint)}
+  .checkout-heading h1{margin:0;color:var(--text-main);font-size:clamp(1.8rem,4vw,2.45rem);font-weight:800;letter-spacing:-.04em}
+  .checkout-heading p{margin:8px 0 0;color:var(--text-muted);max-width:620px}
+  .checkout-step{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:13px;background:var(--bg-card);color:var(--text-muted);font-size:.82rem}
+  .checkout-step strong{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:linear-gradient(135deg,#7cc7ff,#9286ff);color:#071326;font-size:.78rem}
+  .checkout-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+  .checkout-card{overflow:hidden;border:1px solid var(--border);border-radius:20px;background:var(--bg-card-solid);box-shadow:0 18px 50px rgba(0,0,0,.13)}
+  .checkout-card-head{padding:20px 22px;border-bottom:1px solid var(--border)}
+  .checkout-card-head h2{margin:0;color:var(--text-main);font-size:1.05rem;font-weight:750}
+  .checkout-card-head p{margin:5px 0 0;color:var(--text-muted);font-size:.85rem}
+  .checkout-card-body{padding:22px}
+  .checkout-order-line{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;color:var(--text-muted);font-size:.9rem}
+  .checkout-order-line strong{color:var(--text-main)}
+  .checkout-order-name{max-width:70%;overflow-wrap:anywhere}
+  .checkout-total{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:18px;padding:17px;border:1px solid rgba(124,199,255,.2);border-radius:14px;background:linear-gradient(120deg,rgba(124,199,255,.1),rgba(146,134,255,.08))}
+  .checkout-total span{color:var(--text-muted);font-size:.85rem}
+  .checkout-total strong{color:var(--text-main);font-size:1.45rem;font-weight:800;letter-spacing:-.03em}
+  .checkout-receiver{margin-top:20px;padding:19px;border:1px solid rgba(69,229,189,.2);border-radius:16px;background:linear-gradient(145deg,rgba(69,229,189,.08),rgba(124,199,255,.06))}
+  .checkout-receiver-label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text-muted);font-size:.77rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .checkout-method-pill{padding:5px 9px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-main);font-size:.72rem;letter-spacing:0;text-transform:none}
+  .checkout-number-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
+  .checkout-number{color:var(--text-main);font-size:clamp(1.25rem,3vw,1.7rem);font-weight:800;letter-spacing:.04em;overflow-wrap:anywhere}
+  .checkout-copy{flex-shrink:0;padding:8px 11px;border:1px solid var(--border-input);border-radius:10px;background:var(--bg-card);color:var(--text-link);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+  .checkout-account{margin-top:7px;color:var(--text-muted);font-size:.82rem}
+  .checkout-instructions{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--border);color:var(--text-muted);font-size:.86rem;line-height:1.65;white-space:pre-line}
+  .checkout-safety{display:flex;gap:11px;margin-top:16px;padding:13px 14px;border:1px solid rgba(255,193,94,.17);border-radius:13px;background:rgba(255,193,94,.055);color:var(--text-muted);font-size:.79rem;line-height:1.5}
+  .checkout-safety strong{color:var(--text-main)}
+  .checkout-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+  .checkout-field{min-width:0}
+  .checkout-field.full{grid-column:1/-1}
+  .checkout-field label{display:block;margin-bottom:7px;color:var(--text-label);font-size:.83rem;font-weight:650}
+  .checkout-field input,.checkout-field select,.checkout-field textarea{width:100%;min-height:45px;padding:10px 12px;border:1px solid var(--border-input);border-radius:11px;background:var(--bg-input);color:var(--text-main);font:inherit;font-size:.9rem}
+  .checkout-field input:focus,.checkout-field select:focus,.checkout-field textarea:focus{outline:2px solid rgba(124,199,255,.22);border-color:var(--checkout-accent)}
+  .checkout-field input[type=file]{font-size:.78rem}
+  .checkout-field select option{background:var(--bg-body);color:var(--text-main)}
+  .checkout-field .helptext,.checkout-help{display:block;margin-top:6px;color:var(--text-muted);font-size:.76rem}
+  .checkout-errors,.checkout-errors ul{margin:6px 0 0;padding:0;color:#ff9d9d;font-size:.78rem;list-style:none}
+  .checkout-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:49px;margin-top:22px;border:0;border-radius:12px;background:linear-gradient(100deg,#7cc7ff,#9286ff);color:#071326;font:inherit;font-size:.94rem;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(82,130,255,.2);transition:transform .18s,filter .18s}
+  .checkout-submit:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .checkout-status{margin-bottom:18px;padding:14px 16px;border:1px solid var(--border);border-radius:13px;background:var(--bg-card);color:var(--text-main)}
+  .checkout-status p{margin:4px 0 0;color:var(--text-muted);font-size:.88rem}
+  .checkout-footer-links{display:flex;justify-content:center;gap:18px;margin-top:20px;font-size:.84rem}
+  .checkout-footer-links a{color:var(--text-link);text-decoration:none}
+  .checkout-footer-links a:hover{text-decoration:underline}
+  @media(max-width:760px){.payment-checkout{padding-top:28px}.checkout-heading{align-items:flex-start;flex-direction:column}.checkout-grid{grid-template-columns:1fr}.checkout-step{align-self:flex-start}.checkout-card-body{padding:18px}}
+  @media(max-width:460px){.checkout-form-grid{grid-template-columns:1fr}.checkout-field.full{grid-column:auto}.checkout-number-row{align-items:flex-start;flex-direction:column}.checkout-copy{width:100%}.checkout-footer-links{flex-wrap:wrap}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="section payment-checkout">
+  <div class="container checkout-wrap">
+    <a class="checkout-back" href="{% url 'orders:history' %}">← Back to orders</a>
+    <header class="checkout-heading">
+      <div>
+        <span class="checkout-kicker">Secure manual payment</span>
+        <h1>Complete your payment</h1>
+        <p>Send the exact amount, then enter the transaction details for seller or admin verification.</p>
+      </div>
+      <div class="checkout-step"><strong>01</strong><span>Payment details</span></div>
+    </header>
+
+    {% if payment.status == 'rejected' %}
+      <div class="checkout-status"><strong>Previous submission was rejected</strong><p>{{ payment.rejection_reason }} Submit corrected details below.</p></div>
+    {% elif payment.status == 'pending' and payment.submitted_at %}
+      <div class="checkout-status"><strong>Waiting for payment verification</strong><p>The seller or an admin will review your transfer.</p></div>
+    {% endif %}
+
+    {% if payment_unavailable_reason %}
+      <div class="checkout-status"><strong>Payment unavailable</strong><p>{{ payment_unavailable_reason }}</p></div>
+    {% else %}
+      <div class="checkout-grid">
+        <aside class="checkout-card">
+          <div class="checkout-card-head"><h2>Order summary</h2><p>Check the amount before sending.</p></div>
+          <div class="checkout-card-body">
+            <div class="checkout-order-line"><span>Purchase</span><strong class="checkout-order-name">{% if order %}Order #{{ order.id }}{% else %}{{ purchase.product.title }}{% endif %}</strong></div>
+            <div class="checkout-total"><span>Total payable</span><strong>BDT {{ payment.amount }}</strong></div>
+
+            <div class="checkout-receiver">
+              <div class="checkout-receiver-label"><span>Send money to</span><span class="checkout-method-pill" id="receiver-account-type">{{ receiver_account_type }}</span></div>
+              <div class="checkout-number-row"><strong class="checkout-number" id="receiver-number">{{ receiver_number }}</strong><button type="button" class="checkout-copy" id="copy-receiver-number">Copy number</button></div>
+              <div class="checkout-account">Using <strong id="receiver-method-label">{{ method_label }}</strong></div>
+              <p class="checkout-instructions">{{ receiver_instructions }}</p>
+            </div>
+
+            <div class="checkout-safety"><span aria-hidden="true">●</span><div><strong>Keep your account secure.</strong> Never enter or share your PIN, OTP, or password here.</div></div>
+          </div>
+        </aside>
+
+        <section class="checkout-card">
+          <div class="checkout-card-head"><h2>Submit transaction details</h2><p>Use the information shown in your bKash or Nagad receipt.</p></div>
+          <div class="checkout-card-body">
+            {% if can_submit %}
+              <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="checkout-errors">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="checkout-form-grid">
+                  <div class="checkout-field"><label for="{{ form.payment_method.id_for_label }}">Payment method</label>{{ form.payment_method }}{{ form.payment_method.errors }}</div>
+                  <div class="checkout-field"><label for="{{ form.sender_number.id_for_label }}">Sender mobile number</label>{{ form.sender_number }}{{ form.sender_number.errors }}</div>
+                  <div class="checkout-field"><label for="{{ form.transaction_id.id_for_label }}">Transaction ID</label>{{ form.transaction_id }}{{ form.transaction_id.errors }}</div>
+                  <div class="checkout-field"><label for="{{ form.amount.id_for_label }}">Amount (BDT)</label>{{ form.amount }}{{ form.amount.errors }}</div>
+                  <div class="checkout-field full"><label for="{{ form.payment_datetime.id_for_label }}">Payment date and time</label>{{ form.payment_datetime }}{{ form.payment_datetime.errors }}</div>
+                </div>
+                <button class="checkout-submit" type="submit">Submit for verification</button>
+              </form>
+            {% else %}
+              <div class="checkout-status"><strong>No payment details needed right now.</strong><p>Your payment is already awaiting verification or this purchase is no longer available.</p></div>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    {% endif %}
+
+    <div class="checkout-footer-links"><a href="{% url 'payments:history' %}">View payment history</a><a href="{% url 'catalog:support_chat' %}">Need help?</a></div>
+  </div>
+</section>
+<script>
+const copyButton = document.getElementById('copy-receiver-number');
+copyButton?.addEventListener('click', async function () {
+  const number = document.getElementById('receiver-number').textContent.trim();
+  try {
+    await navigator.clipboard.writeText(number);
+    this.textContent = 'Copied';
+    window.setTimeout(() => { this.textContent = 'Copy number'; }, 1600);
+  } catch (_) { window.prompt('Copy this payment number:', number); }
+});
+const methodSelect = document.getElementById('id_payment_method');
+const paymentNumbers = { {% for method, number in receiving_numbers.items %}"{{ method }}":"{{ number }}"{% if not forloop.last %},{% endif %}{% endfor %} };
+methodSelect?.addEventListener('change', function () {
+  const method = this.value;
+  const number = paymentNumbers[method] || '';
+  const numberNode = document.getElementById('receiver-number');
+  const accountNode = document.getElementById('receiver-account-type');
+  const methodNode = document.getElementById('receiver-method-label');
+  if (numberNode) numberNode.textContent = number;
+  if (accountNode) accountNode.textContent = {% if is_seller_payment %}'Seller ' + (method === 'nagad' ? 'Nagad' : 'bKash') + ' account'{% else %}'{{ receiver_account_type|escapejs }}'{% endif %};
+  if (methodNode) methodNode.textContent = method === 'nagad' ? 'Nagad' : 'bKash';
+});
+</script>
+{% endblock %}

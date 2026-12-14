@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+{% block title %}Support Chat | SoftMart{% endblock %}
+{% block extra_head %}
+<style>
+  .support-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    padding: 40px 0 80px;
+    align-items: start;
+  }
+  .chat-panel {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--bg-card-solid);
+    overflow: hidden;
+    box-shadow: 0 14px 40px rgba(0,0,0,.12);
+  }
+  .chat-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(110deg, rgba(9,169,255,.08), rgba(7,87,232,.06));
+  }
+  .chat-avatar {
+    width: 42px; height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #09b9f6, #1166f5);
+    display: grid; place-items: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .chat-panel-header h2 { margin: 0; font-size: 1rem; font-weight: 750; color: var(--text-main); }
+  .chat-panel-header p  { margin: 2px 0 0; font-size: .75rem; color: var(--text-muted); }
+  .online-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #45e5bd;
+    box-shadow: 0 0 8px #45e5bd;
+    display: inline-block; margin-right: 5px;
+  }
+
+  .chat-messages {
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 22px;
+    min-height: 340px; max-height: 480px;
+    overflow-y: auto;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  .msg-row { display: flex; gap: 10px; align-items: flex-end; }
+  .msg-row.user { flex-direction: row-reverse; }
+
+  .msg-icon {
+    width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: .85rem;
+  }
+  .msg-icon.bot { background: linear-gradient(135deg, #09b9f6, #1166f5); }
+  .msg-icon.user { background: linear-gradient(135deg, rgba(124,199,255,.2), rgba(146,134,255,.2)); border: 1px solid var(--border); color: var(--text-main); font-size: .7rem; font-weight: 700; }
+
+  .msg-bubble {
+    max-width: 78%;
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: .875rem;
+    line-height: 1.65;
+    word-break: break-word;
+  }
+  .msg-bubble.bot {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-bubble.user {
+    background: linear-gradient(135deg, #0969e8, #0bbcf4);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-time { font-size: .65rem; color: var(--text-muted); margin-top: 4px; }
+  .msg-row.user .msg-time { text-align: right; }
+
+  .typing-bubble {
+    display: flex; gap: 5px; align-items: center;
+    padding: 12px 16px;
+  }
+  .typing-bubble span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-muted);
+    animation: bounce 1.2s infinite;
+  }
+  .typing-bubble span:nth-child(2) { animation-delay: .2s; }
+  .typing-bubble span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  .chat-input-area {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .chat-input-area textarea {
+    flex: 1; resize: none;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: .875rem;
+    font-family: inherit;
+    line-height: 1.5;
+    max-height: 120px;
+    transition: border-color .15s;
+  }
+  .chat-input-area textarea:focus { outline: none; border-color: #0969e8; }
+  .chat-input-area textarea::placeholder { color: var(--text-muted); }
+  .send-btn {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border: none; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg, #0969e8, #0bbcf4);
+    color: #fff; font-size: 1.1rem;
+    display: grid; place-items: center;
+    transition: opacity .15s, transform .15s;
+  }
+  .send-btn:hover { opacity: .9; transform: scale(1.05); }
+  .send-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+  .clear-btn {
+    display: block; width: 100%; margin-top: 10px;
+    padding: 8px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent; color: var(--text-muted);
+    font-size: .78rem; cursor: pointer; text-align: center;
+    transition: background .15s, color .15s;
+  }
+  .clear-btn:hover { background: var(--bg-card); color: var(--text-main); }
+
+  /* Right sidebar */
+  .support-sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .sidebar-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg-card-solid);
+    padding: 20px;
+  }
+  .sidebar-card h3 {
+    margin: 0 0 14px;
+    font-size: .9rem; font-weight: 750;
+    color: var(--text-main);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sidebar-card h3::before {
+    content: '';
+    width: 3px; height: 16px;
+    border-radius: 99px;
+    background: linear-gradient(#7cc7ff, #9286ff);
+  }
+
+  .ticket-form label { display: block; font-size: .78rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+  .ticket-form input,
+  .ticket-form select,
+  .ticket-form textarea {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: .83rem;
+    font-family: inherit;
+    margin-bottom: 12px;
+    transition: border-color .15s;
+  }
+  .ticket-form input:focus,
+  .ticket-form select:focus,
+  .ticket-form textarea:focus { outline: none; border-color: #0969e8; }
+  .ticket-form textarea { resize: vertical; min-height: 80px; }
+
+  .quick-links { display: flex; flex-direction: column; gap: 8px; }
+  .quick-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-label);
+    text-decoration: none;
+    font-size: .82rem;
+    transition: background .15s, border-color .15s;
+  }
+  .quick-link:hover { background: var(--bg-card); border-color: rgba(124,199,255,.3); color: var(--text-main); }
+  .quick-link-icon { font-size: 1rem; width: 28px; text-align: center; }
+
+  .empty-chat {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px;
+    padding: 40px 20px; text-align: center;
+    color: var(--text-muted); font-size: .875rem;
+  }
+  .empty-chat .empty-icon { font-size: 2.5rem; }
+
+  @media (max-width: 860px) {
+    .support-shell { grid-template-columns: 1fr; }
+    .support-sidebar { order: -1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="support-shell">
+
+    <!-- CHAT PANEL -->
+    <div>
+      <div class="chat-panel">
+        <div class="chat-panel-header">
+          <div class="chat-avatar">🤖</div>
+          <div>
+            <h2>SoftMart Assistant</h2>
+            <p><span class="online-dot"></span>Online · AI-powered support</p>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          {% if conversation %}
+            {% for item in conversation %}
+              <div class="msg-row {% if item.role == 'user' %}user{% endif %}">
+                <div class="msg-icon {% if item.role == 'user' %}user{% else %}bot{% endif %}">
+                  {% if item.role == 'user' %}{{ request.user.full_name|default:'U'|slice:':1'|upper }}{% else %}🤖{% endif %}
+                </div>
+                <div>
+                  <div class="msg-bubble {% if item.role == 'user' %}user{% else %}bot{% endif %}">{{ item.text }}</div>
+                  <div class="msg-time">{% if item.role == 'user' %}You{% else %}Assistant{% endif %}</div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-chat" id="empty-msg">
+              <div class="empty-icon">💬</div>
+              <div>Hi! How can I help with your software purchase today?<br><span style="font-size:.78rem;opacity:.7;">Ask about payments, downloads, licenses, or your account.</span></div>
+            </div>
+          {% endif %}
+          <div id="typing-indicator" style="display:none;" class="msg-row">
+            <div class="msg-icon bot">🤖</div>
+            <div class="msg-bubble bot" style="padding:0;">
+              <div class="typing-bubble"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <form id="chat-form" style="display:contents;">
+            {% csrf_token %}
+            <textarea id="support-message" name="message" maxlength="500" rows="1"
+              placeholder="Ask a question..." required
+              oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+            <button class="send-btn" type="submit" id="send-btn" title="Send message">➤</button>
+          </form>
+        </div>
+
+        {% if conversation %}
+        <div style="padding: 0 22px 16px;">
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="action" value="clear" class="clear-btn">🗑 Clear conversation</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="support-sidebar">
+
+      <!-- Quick links -->
+      <div class="sidebar-card">
+        <h3>Quick Help</h3>
+        <div class="quick-links">
+          <a class="quick-link" href="{% url 'orders:history' %}"><span class="quick-link-icon">📦</span> My Orders</a>
+          <a class="quick-link" href="{% url 'orders:my_downloads' %}"><span class="quick-link-icon">⬇</span> My Downloads</a>
+          <a class="quick-link" href="{% url 'payments:history' %}"><span class="quick-link-icon">💳</span> Payment History</a>
+          <a class="quick-link" href="{% url 'accounts:profile' %}"><span class="quick-link-icon">👤</span> My Account</a>
+          {% if request.user.role == 'seller' %}
+          <a class="quick-link" href="{% url 'dashboard:customer_chat' %}"><span class="quick-link-icon">💬</span> Chat with Admin</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Ticket form -->
+      <div class="sidebar-card">
+        <h3>Submit a Ticket</h3>
+        <p style="font-size:.78rem;color:var(--text-muted);margin:0 0 14px;">For account, order, or payment issues that need human review.</p>
+        <form method="post" class="ticket-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="ticket">
+          <label for="ticket-subject">Subject</label>
+          <input id="ticket-subject" name="subject" maxlength="200" required placeholder="e.g. Payment not confirmed">
+          {% if support_products %}
+          <label for="related-product">Related product (optional)</label>
+          <select id="related-product" name="related_product_id">
+            <option value="">General support</option>
+            {% for product in support_products %}
+            <option value="{{ product.id }}" data-product-type="{{ product.type }}">{{ product.title }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" id="related-product-type" name="related_product_type">
+          <script>
+            document.getElementById('related-product').addEventListener('change', function() {
+              document.getElementById('related-product-type').value = this.selectedOptions[0].dataset.productType || '';
+            });
+          </script>
+          {% endif %}
+          <label for="ticket-message">Details</label>
+          <textarea id="ticket-message" name="ticket_message" maxlength="10000" rows="3" required placeholder="Describe your issue..."></textarea>
+          <button class="primary-button" type="submit" style="width:100%;">Submit Ticket</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var chatMessages = document.getElementById('chat-messages');
+if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+
+document.getElementById('chat-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var input = document.getElementById('support-message');
+  var msg = input.value.trim();
+  if (!msg) return;
+
+  var emptyMsg = document.getElementById('empty-msg');
+  if (emptyMsg) emptyMsg.remove();
+
+  var userInitial = '{{ request.user.full_name|default:"U"|slice:":1"|upper }}';
+
+  var userRow = document.createElement('div');
+  userRow.className = 'msg-row user';
+  userRow.innerHTML =
+    '<div class="msg-icon user">' + userInitial + '</div>' +
+    '<div>' +
+      '<div class="msg-bubble user">' + msg.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>' +
+      '<div class="msg-time">You</div>' +
+    '</div>';
+  chatMessages.insertBefore(userRow, document.getElementById('typing-indicator'));
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+
+  document.getElementById('typing-indicator').style.display = 'flex';
+  document.getElementById('send-btn').disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+
+  var formData = new FormData(this);
+  formData.set('message', msg);
+
+  fetch(window.location.href, { method: 'POST', body: formData, headers: {'X-Requested-With': 'XMLHttpRequest'} })
+    .then(function() {
+      return fetch('{% url "catalog:support_chat_reply" %}', {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+    })
+    .then(function(r) {
+      if (!r.ok) {
+        return r.json().then(function(data) {
+          throw new Error(data.message || 'Support chat is temporarily unavailable.');
+        });
+      }
+      return r.json();
+    })
+    .then(function(data) {
+      document.getElementById('typing-indicator').style.display = 'none';
+      document.getElementById('send-btn').disabled = false;
+      if (data.reply) {
+        var botRow = document.createElement('div');
+        botRow.className = 'msg-row';
+        botRow.innerHTML =
+          '<div class="msg-icon bot">🤖</div>' +
+          '<div>' +
+            '<div class="msg-bubble bot">' + data.reply.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>' +
+            '<div class="msg-time">Assistant</div>' +
+          '</div>';
+        chatMessages.appendChild(botRow);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    })
+    .catch(function(error) {
+      document.getElementById('typing-indicator').style.display = 'none';
+      document.getElementById('send-btn').disabled = false;
+      if (error && error.message) {
+        var notice = document.createElement('div');
+        notice.className = 'msg-bubble bot';
+        notice.textContent = error.message;
+        chatMessages.appendChild(notice);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    });
+});
+
+// Enter to send, Shift+Enter for newline
+document.getElementById('support-message').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'sellers/inventory/base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block extra_head %}
+<style>
+  .seller-main>.mb-4:first-child{position:relative;padding:22px 24px;border:1px solid var(--inv-border);border-radius:17px;background:linear-gradient(120deg,rgba(69,229,189,.08),var(--inv-panel) 58%);box-shadow:var(--ui-shadow)}
+  .seller-main>.mb-4:first-child h1{color:var(--inv-text);font-weight:800;letter-spacing:-.035em}
+  .seller-main>.mb-4:first-child p{max-width:720px;color:var(--inv-muted)!important;margin-bottom:0}
+  #inventoryProductForm.seller-card{overflow:hidden;padding:0!important;border-radius:18px;background:var(--inv-panel);border-color:var(--inv-border);box-shadow:var(--ui-shadow)}
+  #inventoryProductForm>.h5{margin:0!important;padding:20px 22px 5px;color:var(--inv-text);font-weight:750}
+  #inventoryProductForm>.row.g-3{padding:14px 22px 22px}
+  #inventoryProductForm .form-label{color:var(--inv-text);font-size:.82rem;font-weight:650}
+  #inventoryProductForm .form-text{color:var(--inv-muted);font-size:.76rem}
+  #inventoryProductForm .form-control,#inventoryProductForm .form-select{min-height:42px}
+  #inventoryProductForm textarea.form-control{min-height:94px}
+  #inventoryProductForm input[type=file]{height:auto;min-height:42px}
+  #inventoryProductForm .text-danger.small{margin-top:5px}
+  #inventoryProductForm>section[aria-labelledby="licenseSettingsTitle"]{margin:0 22px 20px!important;padding:20px!important;border:1px solid var(--inv-border)!important;border-radius:16px!important;background:var(--inv-panel-raised)!important;color:var(--inv-text)}
+  #licenseSettingsTitle{color:var(--inv-text);font-size:1.02rem;font-weight:750}
+  #licenseSettingsTitle+p{color:var(--inv-muted)!important;max-width:760px;line-height:1.55}
+  #licenseOptions{padding-top:10px}
+  #licenseOptions[hidden],.license-entry-panel[hidden],#customValidityField[hidden]{display:none!important}
+  #licenseOptions>.row{row-gap:16px!important}
+  #licenseOptions>.row>div{padding:12px;border:1px solid var(--inv-border);border-radius:12px;background:var(--inv-panel)}
+  #licenseOptions>.row>div.col-12{background:transparent;border:0;padding:0}
+  #licenseOptions>.row>div .form-label{display:block}
+  #licenseOptions .form-check{padding:13px 15px;border:1px solid var(--inv-border);border-radius:12px;background:var(--inv-panel)}
+  #licenseOptions .form-check-label{color:var(--inv-text);font-size:.82rem}
+  #licenseOptions .form-check-input{accent-color:#45e5bd}
+  .license-entry-panel{margin-top:14px!important;padding:15px;border:1px solid var(--inv-border);border-radius:13px;background:var(--inv-panel)}
+  .license-entry-panel textarea{min-height:84px!important}
+  #manualKeyRows .input-group{margin-bottom:10px!important}
+  #inventoryProductForm>.seller-card.mt-4{margin:0 22px 18px!important;padding:17px!important;background:var(--inv-panel-raised);border-color:var(--inv-border);color:var(--inv-text)}
+  #inventoryProductForm>.seller-card.mt-4 h3{color:var(--inv-text)}
+  #inventoryProductForm>.seller-card.mt-4 .table{color:var(--inv-text)}
+  #inventoryProductForm>.d-flex.justify-content-end{position:sticky;bottom:10px;z-index:3;justify-content:space-between!important;align-items:center;margin:0 22px 18px!important;padding:12px;border:1px solid var(--inv-border);border-radius:14px;background:color-mix(in srgb,var(--inv-panel) 93%,transparent);backdrop-filter:blur(14px);box-shadow:var(--ui-shadow)}
+  #inventoryProductForm>.d-flex.justify-content-end:before{content:'Changes are sent for admin approval';color:var(--inv-muted);font-size:.76rem}
+  #inventoryProductForm>.d-flex.justify-content-end .btn{min-height:40px;padding-inline:15px;font-weight:700}
+  @media(max-width:700px){.seller-main>.mb-4:first-child{padding:18px}#inventoryProductForm>.row.g-3{padding:12px 16px 18px}#inventoryProductForm>.h5{padding:18px 16px 4px}#inventoryProductForm>section[aria-labelledby="licenseSettingsTitle"]{margin:0 16px 16px!important;padding:15px!important}#inventoryProductForm>.seller-card.mt-4{margin:0 16px 15px!important}#inventoryProductForm>.d-flex.justify-content-end{margin:0 16px 15px!important;align-items:stretch;flex-direction:column}#inventoryProductForm>.d-flex.justify-content-end:before{text-align:center}#inventoryProductForm>.d-flex.justify-content-end .btn{flex:1}}
+</style>
+{% endblock %}
+{% block inventory_content %}
+<div class="mb-4"><a href="{% url 'sellers:inventory_products' %}" class="text-decoration-none">← Back to products</a><h1 class="h3 mt-2">{{ heading }}</h1><p class="text-secondary">New and updated products are sent to Admin for approval. Existing sold and assigned keys are never changed here.</p></div>
+<form method="post" enctype="multipart/form-data" class="seller-card p-4" id="inventoryProductForm">{% csrf_token %}<input type="hidden" name="product_type" value="{{ product_type }}">
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <h2 class="h5 mb-3">Product details</h2>
+  <div class="row g-3">
+    {% for field in form %}{% if field.name not in excluded_fields %}
+      <div class="col-md-{% if field.name == 'description' %}12{% elif field.name == 'short_description' %}12{% else %}6{% endif %}">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}{% endfor %}
+  </div>
+
+  {% if product_type == 'soft' %}
+  <section class="mt-4 p-3 p-md-4 rounded-3" aria-labelledby="licenseSettingsTitle">
+    <h2 class="h5" id="licenseSettingsTitle">License &amp; Activation Settings</h2>
+    <p class="text-secondary small">Keys are encrypted at rest, shown masked in seller inventory, and delivered only to the customer assigned to them.</p>
+    <div class="form-check form-switch mb-3">
+      {{ form.requires_license_key }}<label class="form-check-label fw-semibold" for="{{ form.requires_license_key.id_for_label }}">Does this product require a license key?</label>
+      {% for error in form.requires_license_key.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+    <div id="licenseOptions" {% if not form.requires_license_key.value %}hidden{% endif %}>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">License delivery mode</label>{{ form.license_delivery_method }}{% for error in form.license_delivery_method.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+        <div class="col-md-6"><label class="form-label">License device type</label>{{ form.license_device_type }}{% for error in form.license_device_type.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+        <div class="col-md-4"><label class="form-label">Validity</label>{{ form.license_validity }}</div>
+        <div class="col-md-4" id="customValidityField"><label class="form-label">Custom validity (days)</label>{{ form.license_custom_validity_days }}{% for error in form.license_custom_validity_days.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+        <div class="col-md-4"><label class="form-label">Activation limit</label>{{ form.license_activation_limit }}<div class="form-text">SoftMart device activation enforces the configured limit.</div></div>
+        <div class="col-md-6"><label class="form-label">Optional key expiry date</label>{{ form.license_key_expiry }}</div>
+        <div class="col-md-6"><label class="form-label">Add/manage keys using</label>{{ form.license_entry_method }}</div>
+        <div class="col-12"><label class="form-label">License instructions</label>{{ form.license_instructions }}{% for error in form.license_instructions.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+      </div>
+
+      <div class="license-entry-panel mt-3" data-entry="manual">
+        <label class="form-label fw-semibold">Manual license key entry</label>
+        <div id="manualKeyRows"><div class="input-group mb-2"><textarea class="form-control" name="manual_license_keys" rows="2" placeholder="Paste one key per line">{{ form.manual_license_keys.value|default:'' }}</textarea></div></div>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addAnotherKey"><i class="bi bi-plus-circle me-1"></i>Add Another Key</button>
+        {% for error in form.manual_license_keys.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="license-entry-panel mt-3" data-entry="bulk" hidden>
+        <label class="form-label fw-semibold" for="{{ form.license_upload.id_for_label }}">Bulk key upload (CSV / .xlsx)</label>
+        {{ form.license_upload }}<div class="form-text">Use columns: license_key, notes. Duplicate and invalid rows are skipped.</div>
+        <a class="small d-inline-block mt-2" href="{% url 'sellers:inventory_license_sample' %}">Download sample CSV template</a>
+        {% for error in form.license_upload.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        <div><button class="btn btn-sm btn-outline-primary mt-2" type="submit" name="action" value="preview_license_upload">Preview uploaded keys</button></div>
+      </div>
+
+      <div class="license-entry-panel mt-3" data-entry="automatic" hidden>
+        <div class="form-check mb-2">{{ form.softmart_validation_enabled }}<label class="form-check-label" for="{{ form.softmart_validation_enabled.id_for_label }}">This software integrates SoftMart's license activation/validation API</label></div>
+        <p class="small text-secondary">Generated keys activate only for software that calls SoftMart's license API. They do not activate third-party systems automatically.</p>
+        <div class="row g-3"><div class="col-md-4"><label class="form-label">Key count</label>{{ form.generated_key_count }}{% for error in form.generated_key_count.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div><div class="col-md-4"><label class="form-label">Key prefix</label>{{ form.generated_key_prefix }}</div><div class="col-md-4"><label class="form-label">Key length</label>{{ form.generated_key_length }}{% for error in form.generated_key_length.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if license_preview %}
+  <div class="seller-card mt-4 p-3"><h3 class="h6">Import preview: {{ license_preview_valid_count }} valid key(s), {{ license_preview_rejected_count }} invalid or duplicate row(s)</h3>
+    {% if license_preview_errors %}<ul class="small text-danger">{% for error in license_preview_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Key preview</th><th>Import status</th></tr></thead><tbody>
+      {% for row in license_preview %}<tr><td><code>{{ row.masked }}</code></td><td>{% if row.valid %}Ready to import{% else %}{{ row.error }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if license_preview %}<p class="small text-secondary mb-2">For confirmation, choose the same CSV/XLSX file again above. The server rechecks it and ignores edited form values.</p><button class="btn btn-success" type="submit" name="action" value="confirm_license_upload">Re-select file and confirm valid keys</button>{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'sellers:inventory_products' %}">Cancel</a><button class="btn btn-primary" type="submit" name="action" value="save_product">Save and submit for approval</button></div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+(() => {
+  const required=document.getElementById('{{ form.requires_license_key.id_for_label }}');
+  const options=document.getElementById('licenseOptions');
+  const entry=document.getElementById('{{ form.license_entry_method.id_for_label }}');
+  const validity=document.getElementById('{{ form.license_validity.id_for_label }}');
+  function update(){if(required&&options)options.hidden=!required.checked;document.querySelectorAll('.license-entry-panel').forEach(p=>p.hidden=p.dataset.entry!==entry?.value);const custom=document.getElementById('customValidityField');if(custom)custom.hidden=validity?.value!=='custom';}
+  required?.addEventListener('change',update);entry?.addEventListener('change',update);validity?.addEventListener('change',update);update();
+  document.getElementById('addAnotherKey')?.addEventListener('click',()=>{const row=document.createElement('div');row.className='input-group mb-2';row.innerHTML='<textarea class="form-control" name="manual_license_keys" rows="2" placeholder="Enter another key"></textarea><button type="button" class="btn btn-outline-danger" aria-label="Remove key field">Remove</button>';row.querySelector('button').addEventListener('click',()=>row.remove());document.getElementById('manualKeyRows').appendChild(row);});
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+{% block extra_head %}
+<style>
+  .profile-page{--profile-accent:#7cc7ff;padding-top:38px;padding-bottom:64px}
+  .profile-wrap{max-width:950px}
+  .profile-heading{margin-bottom:23px}
+  .profile-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border:1px solid rgba(124,199,255,.22);border-radius:999px;background:rgba(124,199,255,.07);color:var(--text-link);font-size:.72rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+  .profile-heading h1{margin:0;color:var(--text-main);font-size:clamp(1.8rem,4vw,2.35rem);font-weight:800;letter-spacing:-.04em}
+  .profile-heading p{margin:7px 0 0;color:var(--text-muted);font-size:.92rem}
+  .profile-card{overflow:hidden;border:1px solid var(--border);border-radius:19px;background:var(--bg-card-solid);box-shadow:0 18px 48px rgba(0,0,0,.12)}
+  .profile-avatar-section{display:flex;align-items:center;gap:18px;padding:22px 25px;border-bottom:1px solid var(--border);background:linear-gradient(110deg,rgba(124,199,255,.07),transparent 68%)}
+  .profile-avatar{display:grid;place-items:center;flex-shrink:0;width:76px;height:76px;overflow:hidden;border:2px solid rgba(124,199,255,.4);border-radius:23px;background:linear-gradient(135deg,rgba(124,199,255,.2),rgba(146,134,255,.2));color:var(--text-main);font-size:1.8rem;font-weight:800}
+  .profile-avatar img{width:100%;height:100%;object-fit:cover}
+  .profile-avatar-copy{min-width:0;flex:1}
+  .profile-avatar-copy h2{margin:0;color:var(--text-main);font-size:1rem;font-weight:750}
+  .profile-avatar-copy p{margin:4px 0 0;color:var(--text-muted);font-size:.82rem}
+  .avatar-form{display:flex;align-items:center;gap:9px;margin-top:11px;flex-wrap:wrap}
+  .avatar-form input[type=file]{max-width:300px;color:var(--text-muted);font-size:.78rem}
+  .avatar-form input[type=file]::file-selector-button{margin-right:9px;padding:7px 10px;border:1px solid var(--border-input);border-radius:8px;background:var(--bg-input);color:var(--text-main);font:inherit;cursor:pointer}
+  .profile-form{padding:24px 25px}
+  .profile-section-heading{display:flex;align-items:flex-start;gap:11px;margin-bottom:17px}
+  .profile-section-icon{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:1px solid rgba(124,199,255,.2);border-radius:10px;background:rgba(124,199,255,.08);color:var(--profile-accent)}
+  .profile-section-heading h2{margin:0;color:var(--text-main);font-size:.98rem;font-weight:750}
+  .profile-section-heading p{margin:3px 0 0;color:var(--text-muted);font-size:.78rem}
+  .profile-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .profile-field{min-width:0}
+  .profile-field.full{grid-column:1/-1}
+  .profile-field label{display:block;margin-bottom:6px;color:var(--text-label);font-size:.8rem;font-weight:650}
+  .profile-field input,.profile-field textarea{display:block;width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--border-input);border-radius:10px;background:var(--bg-input);color:var(--text-main);font:inherit;font-size:.88rem;transition:border-color .15s,box-shadow .15s}
+  .profile-field textarea{min-height:90px;resize:vertical}
+  .profile-field input:focus,.profile-field textarea:focus{outline:0;border-color:var(--profile-accent);box-shadow:0 0 0 3px rgba(124,199,255,.13)}
+  .profile-field input::placeholder,.profile-field textarea::placeholder{color:var(--text-muted);opacity:.8}
+  .profile-field small{display:block;margin-top:6px;color:var(--text-muted);font-size:.74rem}
+  .profile-field-error{margin:5px 0 0;color:#ff8585;font-size:.76rem}
+  .profile-errors{margin-bottom:17px;padding:13px 15px;border:1px solid rgba(255,133,133,.28);border-radius:12px;background:rgba(255,100,100,.08);color:var(--text-main);font-size:.83rem}
+  .profile-errors ul{margin:6px 0 0;padding-left:19px;color:#ff9b9b}
+  .profile-form-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:23px;padding-top:18px;border-top:1px solid var(--border)}
+  .profile-form-footer p{margin:0;color:var(--text-muted);font-size:.77rem}
+  .profile-form-actions{display:flex;gap:9px;flex-wrap:wrap}
+  .profile-form-actions .primary-button,.profile-form-actions .secondary-button,.avatar-form .secondary-button{min-height:40px;padding:9px 15px;border-radius:10px;font-size:.83rem;font-weight:700;text-decoration:none}
+  .profile-account-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:15px 18px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card)}
+  .profile-account-footer strong{display:block;color:var(--text-main);font-size:.85rem}
+  .profile-account-footer span{color:var(--text-muted);font-size:.76rem}
+  .profile-account-footer a{flex-shrink:0}
+  @media(max-width:620px){.profile-page{padding-top:25px}.profile-avatar-section{align-items:flex-start;padding:18px;gap:13px}.profile-avatar{width:62px;height:62px;border-radius:18px}.profile-form{padding:19px 17px}.profile-field-grid{grid-template-columns:1fr;gap:13px}.profile-field.full{grid-column:auto}.profile-form-footer{align-items:stretch;flex-direction:column}.profile-form-actions>*{flex:1;text-align:center}.profile-account-footer{align-items:flex-start;flex-direction:column}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="section profile-page">
+  <div class="container profile-wrap">
+    <header class="profile-heading"><a href="{% url 'accounts:profile' %}" class="profile-back"><i class="bi bi-arrow-left"></i> Back to profile</a><span class="profile-kicker">Account settings</span><h1>Edit Profile</h1><p>Update your personal details{% if request.user.role == 'seller' %}, store information, and payment contact{% endif %}.</p></header>
+
+    <section class="profile-card">
+      <div class="profile-avatar-section">
+        <div class="profile-avatar">
+          {% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="Profile photo for {{ request.user.full_name|default:request.user.email }}" />{% else %}{{ request.user.full_name|default:request.user.email|slice:':1'|upper }}{% endif %}
+        </div>
+        <div class="profile-avatar-copy">
+          <h2>Profile photo</h2><p>Choose a clear photo to personalize your account.</p>
+          <form method="post" action="{% url 'accounts:avatar_upload' %}" enctype="multipart/form-data" class="avatar-form">
+            {% csrf_token %}{{ avatar_form.avatar }}
+            {% for error in avatar_form.avatar.errors %}<div class="profile-field-error">{{ error }}</div>{% endfor %}
+            <button type="submit" class="secondary-button">Update photo</button>
+          </form>
+        </div>
+      </div>
+
+      <form method="post" class="profile-form">
+        {% csrf_token %}
+        {% if form.errors %}
+          <div class="profile-errors" role="alert"><strong>Profile could not be saved. Please check these fields:</strong><ul>
+            {% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          </ul></div>
+        {% endif %}
+
+        <div class="profile-section-heading"><span class="profile-section-icon"><i class="bi bi-person-lines-fill"></i></span><div><h2>Personal information</h2><p>Keep your contact and account details up to date.</p></div></div>
+        <div class="profile-field-grid">
+          <div class="profile-field"><label for="profile-full-name">Full name</label><input id="profile-full-name" type="text" name="full_name" value="{{ form.full_name.value|default:'' }}" maxlength="120" autocomplete="name" />{% for error in form.full_name.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+          <div class="profile-field"><label for="profile-phone">Phone number</label><input id="profile-phone" type="tel" name="phone_number" value="{{ form.phone_number.value|default:'' }}" maxlength="20" autocomplete="tel" />{% for error in form.phone_number.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}{% if request.user.role != 'seller' and form.phone_number.help_text %}<small>{{ form.phone_number.help_text }}</small>{% endif %}</div>
+
+          {% if request.user.role == 'seller' %}
+            <div class="profile-field"><label for="profile-business">Business name</label><input id="profile-business" type="text" name="business_name" value="{{ form.business_name.value|default:'' }}" maxlength="150" />{% for error in form.business_name.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+            <div class="profile-field"><label for="profile-store">Store name</label><input id="profile-store" type="text" name="store_name" value="{{ form.store_name.value|default:'' }}" maxlength="150" />{% for error in form.store_name.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+            <div class="profile-field full"><label for="profile-bkash">bKash receiving number</label><input id="profile-bkash" type="tel" name="bkash_number" value="{{ form.bkash_number.value|default:'' }}" maxlength="20" placeholder="01XXXXXXXXX or +8801XXXXXXXXX" autocomplete="tel" />{% for error in form.bkash_number.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}{% if form.bkash_number.help_text %}<small>{{ form.bkash_number.help_text }}</small>{% endif %}</div>
+            <div class="profile-field full"><label for="profile-description">Store description</label><textarea id="profile-description" name="description" rows="3">{{ form.description.value|default:'' }}</textarea>{% for error in form.description.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+          {% endif %}
+        </div>
+
+        <div class="profile-section-heading mt-4"><span class="profile-section-icon"><i class="bi bi-geo-alt"></i></span><div><h2>Address</h2><p>Optional details for your account profile.</p></div></div>
+        <div class="profile-field-grid">
+          <div class="profile-field full"><label for="profile-address">Street address</label><input id="profile-address" type="text" name="address" value="{{ form.address.value|default:'' }}" maxlength="255" autocomplete="street-address" />{% for error in form.address.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+          <div class="profile-field"><label for="profile-city">City</label><input id="profile-city" type="text" name="city" value="{{ form.city.value|default:'' }}" maxlength="100" autocomplete="address-level2" />{% for error in form.city.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+          <div class="profile-field"><label for="profile-country">Country</label><input id="profile-country" type="text" name="country" value="{{ form.country.value|default:'' }}" maxlength="100" autocomplete="country-name" />{% for error in form.country.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+          <div class="profile-field"><label for="profile-postal">Postal code</label><input id="profile-postal" type="text" name="postal_code" value="{{ form.postal_code.value|default:'' }}" maxlength="20" autocomplete="postal-code" />{% for error in form.postal_code.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+          <div class="profile-field full"><label for="profile-bio">About me</label><textarea id="profile-bio" name="bio" rows="3">{{ form.bio.value|default:'' }}</textarea>{% for error in form.bio.errors %}<p class="profile-field-error">{{ error }}</p>{% endfor %}</div>
+        </div>
+
+        <div class="profile-form-footer"><p>Your profile information is only used to manage your SoftMart account.</p><div class="profile-form-actions"><a href="{% url 'accounts:profile' %}" class="secondary-button">Cancel</a><button type="submit" class="primary-button">Save changes</button></div></div>
+      </form>
+    </section>
+
+    <div class="profile-account-footer"><div><strong>Account security</strong><span>Change your password regularly to keep your account secure.</span></div><a href="{% url 'accounts:change_password' %}" class="secondary-button">Change password</a></div>
+  </div>
+</section>
+{% endblock %}

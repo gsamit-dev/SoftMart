@@ -1,0 +1,23 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Notify Users{% endblock %}
+{% block admin_content %}
+<h2 style="margin:0 0 24px;">Send Notification to Users</h2>
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:28px;max-width:600px;">
+  <form method="post">
+    {% csrf_token %}
+    <div style="margin-bottom:16px;">
+      <label style="display:block;margin-bottom:8px;color:var(--text-label);font-size:.9rem;">Target Audience</label>
+      <select name="role" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);">
+        <option value="">All Active Users</option>
+        <option value="customer">Customers only</option>
+        <option value="seller">Sellers only</option>
+      </select>
+    </div>
+    <div style="margin-bottom:20px;">
+      <label style="display:block;margin-bottom:8px;color:var(--text-label);font-size:.9rem;">Message</label>
+      <textarea name="message" rows="4" maxlength="500" placeholder="Write your notification message…" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);resize:vertical;"></textarea>
+    </div>
+    <button type="submit" class="primary-button" style="width:100%;padding:12px;">Send Notification</button>
+  </form>
+</div>
+{% endblock %}

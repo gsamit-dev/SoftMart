@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}App Store{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>App Store</h2>
+    </div>
+
+    <div style="display:flex;gap:2rem;align-items:flex-start;">
+
+      <!-- Sidebar filters -->
+      <aside style="min-width:200px;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;">
+        <form method="get">
+          <div style="margin-bottom:1rem;">
+            <label style="font-size:.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">Search</label>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search apps..." style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);font-size:.9rem;" />
+          </div>
+          <div style="margin-bottom:1rem;">
+            <label style="font-size:.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">Category</label>
+            <select name="category" style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);font-size:.9rem;">
+              <option value="">All Categories</option>
+              {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if active_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <label style="font-size:.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">Price range</label>
+            <div style="display:flex;gap:6px"><input type="number" min="0" step="0.01" name="min_price" value="{{ min_price }}" placeholder="Min" style="width:50%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);"/><input type="number" min="0" step="0.01" name="max_price" value="{{ max_price }}" placeholder="Max" style="width:50%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);"/></div>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <label style="font-size:.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">Sort by</label>
+            <select name="sort" style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);"><option value="recommended" {% if sort == 'recommended' %}selected{% endif %}>Recommended for you</option><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option><option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option><option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option><option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top rated</option></select>
+          </div>
+          <button type="submit" class="primary-button" style="width:100%;">Filter</button>
+          {% if q or active_category or min_price or max_price or sort != 'recommended' %}
+            <a href="{% url 'products:list' %}" style="display:block;text-align:center;margin-top:8px;font-size:.85rem;color:var(--text-muted);">Clear filters</a>
+          {% endif %}
+        </form>
+      </aside>
+
+      <!-- Product grid -->
+      <div style="flex:1;">
+        <div class="product-grid">
+          {% for product in products %}
+            <article class="product-card">
+              <div class="product-image-box">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.title }}" />
+                {% else %}
+                  <div class="placeholder-image">{{ product.title|slice:':1' }}</div>
+                {% endif %}
+              </div>
+              <div class="product-card-body">
+                {% if product.category %}<div class="meta-line"><span>{{ product.category.name }}</span></div>{% endif %}
+                <h3><a href="{% url 'products:detail' product.slug %}">{{ product.title }}</a></h3>
+                <p>{{ product.short_description }}</p>
+                {% if product.rating_count > 0 %}
+                  <div style="font-size:.85rem;color:#f3c784;margin-bottom:6px;">
+                    ★ {{ product.rating|floatformat:1 }} <span style="color:var(--text-muted);">({{ product.rating_count }})</span>
+                  </div>
+                {% endif %}
+                <div class="price-row">
+                  {% if product.discount_price %}
+                    <strong>BDT {{ product.discount_price }}</strong>
+                    <span class="old-price">BDT {{ product.price }}</span>
+                  {% else %}
+                    <strong>BDT {{ product.price }}</strong>
+                  {% endif %}
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><a class="primary-button" href="{% url 'products:detail' product.slug %}">View Details</a>{% if request.user.is_authenticated %}<form method="post" action="{% url 'products:wishlist_toggle' product.slug %}">{% csrf_token %}<button class="secondary-button" type="submit" title="Add to wishlist">♡ Wishlist</button></form>{% else %}<a class="secondary-button" href="{% url 'accounts:login' %}?next={% url 'products:detail' product.slug %}">♡ Wishlist</a>{% endif %}</div>
+              </div>
+            </article>
+          {% empty %}
+            <p style="color:var(--text-muted);">No products found.</p>
+          {% endfor %}
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+          <nav class="pagination" aria-label="App store pages">
+            {% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+          </nav>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

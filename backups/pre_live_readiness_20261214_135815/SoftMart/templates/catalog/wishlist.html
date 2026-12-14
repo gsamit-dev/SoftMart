@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 style="margin-bottom:24px;">My Wishlist</h2>
+    {% if items %}
+    <div class="product-grid">
+      {% for item in items %}
+      {% if item.product %}
+      {% with p=item.product detail_url=item.product.get_absolute_url toggle_url='catalog:wishlist_toggle' %}
+      <article class="product-card">
+        <a href="{{ detail_url }}"><div class="product-image-box">{% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.title }}" />{% else %}<div class="placeholder-image">Software</div>{% endif %}</div></a>
+        <div class="product-card-body">
+          <div class="meta-line"><span>{{ p.category.name|default:'Software' }}</span><span>★ {{ p.rating|floatformat:1 }}</span></div>
+          <h3><a href="{{ detail_url }}" style="color:inherit;">{{ p.title }}</a></h3>
+          <div class="price-row">{% if p.discount_price %}<strong>BDT {{ p.discount_price }}</strong><span class="old-price">BDT {{ p.price }}</span>{% else %}<strong>BDT {{ p.price }}</strong>{% endif %}</div>
+          <div style="display:flex;gap:10px;margin-top:auto;">
+            <a href="{{ detail_url }}" class="primary-button" style="flex:1;text-align:center;padding:9px;">View</a>
+            <form method="post" action="{% url toggle_url p.slug %}">{% csrf_token %}<button type="submit" class="secondary-button" style="padding:9px 14px;" title="Remove from wishlist">Remove</button></form>
+          </div>
+        </div>
+      </article>
+      {% endwith %}
+      {% else %}
+      {% with p=item.soft_product %}
+      <article class="product-card">
+        <a href="{% url 'products:detail' p.slug %}"><div class="product-image-box">{% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.title }}" />{% else %}<div class="placeholder-image">Software</div>{% endif %}</div></a>
+        <div class="product-card-body">
+          <div class="meta-line"><span>{{ p.category.name|default:'Software' }}</span><span>★ {{ p.rating|floatformat:1 }}</span></div>
+          <h3><a href="{% url 'products:detail' p.slug %}" style="color:inherit;">{{ p.title }}</a></h3>
+          <div class="price-row">{% if p.discount_price %}<strong>BDT {{ p.discount_price }}</strong><span class="old-price">BDT {{ p.price }}</span>{% else %}<strong>BDT {{ p.price }}</strong>{% endif %}</div>
+          <div style="display:flex;gap:10px;margin-top:auto;">
+            <a href="{% url 'products:detail' p.slug %}" class="primary-button" style="flex:1;text-align:center;padding:9px;">View</a>
+            <form method="post" action="{% url 'products:wishlist_toggle' p.slug %}">{% csrf_token %}<button type="submit" class="secondary-button" style="padding:9px 14px;" title="Remove from wishlist">Remove</button></form>
+          </div>
+        </div>
+      </article>
+      {% endwith %}
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:80px 20px;color:var(--text-muted);">
+      <div style="font-size:4rem;margin-bottom:16px;">♥</div>
+      <h3>Your wishlist is empty</h3>
+      <p>Browse software and save products to your wishlist.</p>
+      <a href="{% url 'catalog:products' %}" class="primary-button" style="margin-top:16px;display:inline-block;">Browse Software</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

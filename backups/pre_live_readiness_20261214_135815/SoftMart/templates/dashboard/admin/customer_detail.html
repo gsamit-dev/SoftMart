@@ -1,0 +1,105 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Customer Detail{% endblock %}
+{% block page_title %}Customer Detail{% endblock %}
+{% block admin_content %}
+
+<div class="mb-3"><a href="{% url 'dashboard:admin_customers' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Customers</a></div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="panel">
+      <div class="panel-header"><h5><i class="bi bi-person me-2"></i>Profile</h5></div>
+      <div class="panel-body">
+        <div class="text-center mb-3">
+          {% if customer.avatar %}
+          <img src="{{ customer.avatar.url }}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #e2e8f0;"/>
+          {% else %}
+          <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#5e7bff,#845dff);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;margin:0 auto;">{{ customer.email|slice:':1'|upper }}</div>
+          {% endif %}
+        </div>
+        <table style="width:100%;font-size:.875rem;">
+          <tr><td style="color:#64748b;padding:5px 0;width:40%;">Email</td><td>{{ customer.email }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Name</td><td>{{ customer.full_name|default:"—" }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Phone</td><td>{{ customer.phone_number|default:"—" }}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Status</td><td>
+            {% if customer.account_status == 'active' %}<span class="badge-green">Active</span>
+            {% else %}<span class="badge-red">{{ customer.account_status|capfirst }}</span>{% endif %}
+          </td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Verified</td><td>{% if customer.is_email_verified %}<span class="badge-green">Yes</span>{% else %}<span class="badge-red">No</span>{% endif %}</td></tr>
+          <tr><td style="color:#64748b;padding:5px 0;">Joined</td><td>{{ customer.date_joined|date:"d M Y" }}</td></tr>
+        </table>
+        <div class="d-flex gap-2 mt-3">
+          {% if customer.account_status == 'active' %}
+          <form method="post" action="{% url 'dashboard:admin_customer_action' customer.id %}">{% csrf_token %}<input type="hidden" name="action" value="suspend">
+            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Suspend Account</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'dashboard:admin_customer_action' customer.id %}">{% csrf_token %}<input type="hidden" name="action" value="activate">
+            <button type="submit" class="btn btn-sm btn-outline-success w-100">Activate Account</button>
+          </form>
+          {% endif %}
+        </div>
+        <form method="post" action="{% url 'dashboard:admin_customer_action' customer.id %}" class="mt-3" onsubmit="return confirm('Anonymize this account? Personal details and login access will be removed. Financial records stay with an anonymized identity.');">{% csrf_token %}<input type="hidden" name="action" value="anonymize"><input type="hidden" name="confirm" value="yes"><button type="submit" class="btn btn-sm btn-outline-danger w-100">Anonymize Customer Data</button></form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="panel mb-4">
+      <div class="panel-header"><h5><i class="bi bi-cart3 me-2"></i>Order History ({{ orders.count }})</h5></div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td><a href="{% url 'dashboard:admin_order_detail' o.id %}" style="color:#2563eb;">#{{ o.id }}</a></td>
+              <td>৳{{ o.total_amount }}</td>
+              <td>{% if o.status == 'paid' or o.status == 'completed' %}<span class="badge-green">{{ o.get_status_display }}</span>{% elif o.status == 'pending' %}<span class="badge-yellow">{{ o.get_status_display }}</span>{% else %}<span class="badge-red">{{ o.get_status_display }}</span>{% endif %}</td>
+              <td style="color:#64748b;font-size:.8rem;">{{ o.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">No orders.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel mb-4">
+      <div class="panel-header"><h5><i class="bi bi-bag me-2"></i>App Purchases ({{ purchases.count }})</h5></div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>Product</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for p in purchases %}
+            <tr>
+              <td style="font-size:.85rem;">{{ p.product.title }}</td>
+              <td>৳{{ p.amount_paid }}</td>
+              <td style="color:#64748b;font-size:.8rem;">{{ p.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="3" style="text-align:center;color:#94a3b8;padding:20px;">No purchases.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h5><i class="bi bi-key me-2"></i>License Keys ({{ licenses.count }})</h5></div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>Product</th><th>Key</th><th>Status</th><th>Issued</th></tr></thead>
+          <tbody>
+            {% for lic in licenses %}
+            <tr>
+              <td style="font-size:.85rem;">{% if lic.product_id %}{{ lic.product.title }}{% elif lic.soft_product_id %}{{ lic.soft_product.title }}{% else %}—{% endif %}</td>
+              <td><code style="font-size:.8rem;background:#f1f5f9;padding:2px 8px;border-radius:6px;">{{ lic.key_preview }}</code></td>
+              <td>{% if lic.status == 'assigned' %}<span class="badge-green">Assigned</span>{% elif lic.status == 'expired' %}<span class="badge-red">Expired</span>{% else %}<span class="badge-gray">{{ lic.status|capfirst }}</span>{% endif %}</td>
+              <td style="color:#64748b;font-size:.8rem;">{{ lic.issued_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">No licenses.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

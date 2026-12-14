@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.title }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container detail-layout">
+    <div class="detail-media">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.title }}" style="width:100%; border-radius:16px;" />
+      {% else %}
+        <div class="placeholder-image large">{{ product.title|slice:':1' }}</div>
+      {% endif %}
+    </div>
+    <div class="detail-copy">
+      {% if product.category %}<div class="meta-line"><span>{{ product.category.name }}</span></div>{% endif %}
+      <h1>{{ product.title }}</h1>
+      <p>{{ product.short_description }}</p>
+
+      {% if product.rating_count > 0 %}
+        <div style="font-size:1rem;color:#f3c784;margin-bottom:12px;">
+          ★ {{ product.rating|floatformat:1 }} <span style="color:var(--text-muted);font-size:.9rem;">({{ product.rating_count }} reviews)</span>
+        </div>
+      {% endif %}
+
+      <div class="price-row detail-price">
+        {% if product.discount_price %}
+          <strong style="font-size:1.8rem;">BDT {{ product.discount_price }}</strong>
+          <span class="old-price" style="font-size:1.1rem;">BDT {{ product.price }}</span>
+          <span class="discount-badge">{{ product.price|floatformat:0 }} → {{ product.discount_price|floatformat:0 }}</span>
+        {% else %}
+          <strong style="font-size:1.8rem;">BDT {{ product.price }}</strong>
+        {% endif %}
+      </div>
+
+      <!-- Meta pills -->
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;">
+        {% if product.version %}<span style="padding:5px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">🔖 v{{ product.version }}</span>{% endif %}
+        <span style="padding:5px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">🖥 {{ product.get_operating_system_display }}</span>
+        <span style="padding:5px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">🔑 {{ product.license_type }}</span>
+        <span style="padding:5px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">📅 {{ product.duration_days }} days</span>
+      </div>
+
+      {% if product.features.exists %}
+        <ul class="feature-list">
+          {% for feature in product.features.all %}
+            <li>{{ feature.text }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <div class="action-row" style="margin-top:1.5rem;">
+        {% if purchase_closed %}
+          <div class="alert alert-danger w-100">This order was {{ purchase.get_order_status_display|lower }}. Payment status: {{ purchase.payment_status }}. Contact support if a payment was approved.</div>
+        {% elif purchase_needs_order_review %}
+          <div class="alert alert-warning w-100">Order status: {{ purchase.get_order_status_display }} · Payment status: {{ purchase.payment_status }}. Waiting for the seller or an admin to verify your manual payment.</div>
+          {% if purchase_payment and purchase_payment.status == 'rejected' %}<a class="primary-button" href="{% url 'payments:software_checkout' purchase.id %}">Resubmit payment</a>{% endif %}
+        {% elif already_purchased %}
+          {% if license_delivery_pending %}
+            <div class="alert alert-warning w-100">Payment approved. Your license key is pending seller stock; you can download the software now.</div>
+            <form method="post" action="{% url 'products:download' product.slug %}">{% csrf_token %}<button class="primary-button" type="submit">Download Software</button></form>
+          {% elif not product.requires_license_key %}
+            <p>This software does not require a license key.</p>
+            <form method="post" action="{% url 'products:download' product.slug %}">{% csrf_token %}<button class="primary-button" type="submit">Download Software</button></form>
+          {% elif not product.softmart_validation_enabled %}
+            <p>Your seller-managed license has been delivered. Follow the instructions below to activate it.</p>
+            {% if license_key_display %}<form method="post" action="{% url 'products:download' product.slug %}">{% csrf_token %}<button class="primary-button" type="submit">Download Software</button></form>{% endif %}
+          {% elif license_active %}
+            <p>Authorized device license{% if activation.expires_at %} valid until {{ activation.expires_at|date:"d M Y" }}{% else %} active for lifetime{% endif %}.</p>
+            <form method="post" action="{% url 'products:download' product.slug %}" class="device-bound-form">{% csrf_token %}<input type="hidden" name="device_id" class="device-id-field"/><button class="primary-button" type="submit">Download Software</button></form>
+            {% if authorized_device_count < product.license_activation_limit %}<form method="post" action="{% url 'products:activate_device' product.slug %}" class="device-bound-form" style="margin-top:8px;">{% csrf_token %}<input type="hidden" name="device_id" class="device-id-field"/><button class="secondary-button" type="submit">Authorize another device</button></form>{% endif %}
+          {% elif license_expired %}
+            <p>Your license has expired. Request an email OTP to renew this device.</p>
+            <form method="post" action="{% url 'products:activate_device' product.slug %}" class="device-bound-form">{% csrf_token %}<input type="hidden" name="device_id" class="device-id-field"/><button class="primary-button" type="submit">Renew License</button></form>
+          {% else %}
+            <p>Authorize one device with an OTP sent to your purchase email. The license is valid for one year.</p>
+            <form method="post" action="{% url 'products:activate_device' product.slug %}" class="device-bound-form">{% csrf_token %}<input type="hidden" name="device_id" class="device-id-field"/><button class="primary-button" type="submit">Authorize This Device</button></form>
+          {% endif %}
+        {% else %}
+          <a class="primary-button" href="{% url 'products:buy' product.slug %}">Buy Now - BDT {{ product.price }}</a>
+        {% endif %}
+        {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'products:wishlist_toggle' product.slug %}">{% csrf_token %}<button class="secondary-button" type="submit">{% if is_wishlisted %}♥ Remove from Wishlist{% else %}♡ Add to Wishlist{% endif %}</button></form>
+        {% else %}
+          <a class="secondary-button" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">♡ Sign in to save to Wishlist</a>
+        {% endif %}
+      </div>
+
+      {% if purchase %}<details style="margin-top:1rem;"><summary>Order confirmation history</summary><div class="small mt-2">{% for entry in purchase.order_action_history %}<div>{{ entry.get_action_display }} · {{ entry.actor.full_name|default:entry.actor.email|default:entry.get_actor_role_display }} · {{ entry.created_at|date:'d M Y H:i' }}{% if entry.note %}<br>{{ entry.note }}{% endif %}</div>{% empty %}No order history yet.{% endfor %}</div></details>{% endif %}
+
+      <!-- License Key -->
+      {% if already_purchased %}<form method="post" action="{% url 'payments:request_soft_refund' purchase.id %}" style="margin-top:1rem">{% csrf_token %}<label class="form-label" for="refund-reason">Request a refund</label><textarea class="form-control" id="refund-reason" name="reason" maxlength="4000" rows="2" required placeholder="Tell us why you are requesting a refund"></textarea><button class="secondary-button" type="submit" style="margin-top:8px">Submit refund request</button></form>{% endif %}
+      {% if already_purchased and license_key_display %}
+        <div style="margin-top:1.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;">
+          <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:6px;">Your License Key — keep it private{% if purchase.license_record.expires_at %} · Expires {{ purchase.license_record.expires_at|date:"d M Y" }}{% endif %}</p>
+          <code style="font-size:1rem;letter-spacing:2px;color:#84f3b0;">{{ license_key_display }}</code>
+          {% if product.license_instructions %}<p style="margin:10px 0 0;color:var(--text-muted);">{{ product.license_instructions|linebreaksbr }}</p>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if product.description %}
+        <div style="margin-top:2rem;">
+          <h3>Description</h3>
+          <p>{{ product.description|linebreaks }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div class="container" style="margin-top:3rem;">
+    <h2 style="margin-bottom:1.5rem;">Reviews</h2>
+    {% if reviews %}<p>Review sentiment summary: {{ sentiment_counts.Positive }} positive, {{ sentiment_counts.Neutral }} neutral, {{ sentiment_counts.Negative }} negative.</p>{% endif %}
+
+    {% if can_review %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:2rem;">
+        <h3 style="margin-bottom:16px;">{% if existing_review %}Edit Your Review{% else %}Write a Review{% endif %}</h3>
+        <form method="post" action="{% url 'products:review' product.slug %}">
+          {% csrf_token %}
+          <div style="margin-bottom:12px;">
+            <label style="font-size:.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">Rating</label>
+            <select name="rating" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);">
+              {% for i in "54321" %}
+                <option value="{{ i }}" {% if existing_review and existing_review.rating == i|add:0 %}selected{% endif %}>{{ i }} ★</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="font-size:.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">Comment</label>
+            <textarea name="comment" rows="3" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);resize:vertical;">{% if existing_review %}{{ existing_review.comment }}{% endif %}</textarea>
+          </div>
+          <button type="submit" class="primary-button">Submit Review</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if reviews %}
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        {% for review in reviews %}
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:18px 22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:.95rem;">{{ review.user.full_name|default:review.user.email }}</strong>
+              <span style="color:#f3c784;">
+                {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+              </span>
+            </div>
+            <small title="{{ review.get_sentiment_source_display }}">{{ review.sentiment_label }} sentiment · {{ review.get_sentiment_source_display }}</small>
+            {% if review.comment %}
+              <p style="color:var(--text-muted);font-size:.9rem;margin:0;">{{ review.comment }}</p>
+            {% endif %}
+            {% if user.is_authenticated and user.id != review.user_id and not review.is_reported %}<form method="post" action="{% url 'products:report_review' review.id %}" style="margin-top:10px;">{% csrf_token %}<input name="reason" maxlength="300" placeholder="Optional report reason"><button class="secondary-button" style="padding:4px 10px;font-size:.75rem;">Report review</button></form>{% endif %}
+            <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px;">{{ review.created_at|date:"d M Y" }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted);">No reviews yet. Be the first to review!</p>
+    {% endif %}
+  </div>
+
+</section>
+<script>
+  (function () {
+    try {
+      var key = 'softmart_device_id';
+      var id = localStorage.getItem(key);
+      if (!id) { id = crypto.randomUUID(); localStorage.setItem(key, id); }
+      document.querySelectorAll('.device-id-field').forEach(function (field) { field.value = id; });
+    } catch (error) {
+      document.querySelectorAll('.device-bound-form button').forEach(function (button) { button.disabled = true; });
+    }
+  })();
+</script>
+{% endblock %}

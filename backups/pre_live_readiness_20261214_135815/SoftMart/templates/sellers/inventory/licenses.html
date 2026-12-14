@@ -1,0 +1,27 @@
+{% extends 'sellers/inventory/base.html' %}
+{% block title %}License management{% endblock %}{% block page_title %}License management{% endblock %}
+{% block inventory_content %}
+<h1 class="h3 mb-1">License inventory</h1><p class="text-secondary mb-4">Only your own product keys are shown, always masked.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.total }}</div><div class="caption">Total Keys</div></div></div>
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.available }}</div><div class="caption">Available</div></div></div>
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.reserved }}</div><div class="caption">Reserved</div></div></div>
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.sold }}</div><div class="caption">Sold</div></div></div>
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.assigned }}</div><div class="caption">Assigned</div></div></div>
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.active }}</div><div class="caption">Active</div></div></div>
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.expired }}</div><div class="caption">Expired</div></div></div>
+  <div class="col-6 col-md-3"><div class="seller-card seller-stat"><div class="num">{{ license_counts.revoked }}</div><div class="caption">Revoked</div></div></div>
+</div>
+<div class="seller-card mb-4">
+  <div class="seller-card-body border-bottom"><form class="row g-2"><div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search product, buyer, or key preview"></div><div class="col-md-3"><select class="form-select" name="status"><option value="">All key statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}<option value="expired" {% if status == 'expired' %}selected{% endif %}>Expired</option></select></div><div class="col-md-3"><button class="btn btn-primary">Filter</button> <a class="btn btn-outline-secondary" href="{% url 'sellers:inventory_licenses' %}">Reset</a></div></form></div>
+  <div class="table-responsive"><table class="table seller-table mb-0"><thead><tr><th>Software</th><th>License Key</th><th>Type</th><th>Status</th><th>Customer</th><th>Order / Purchase</th><th>Expiry</th></tr></thead><tbody>
+  {% for license in licenses %}<tr>
+    <td>{% if license.soft_product_id %}{{ license.soft_product.title }}{% elif license.product_id %}{{ license.product.title }}{% else %}Product removed{% endif %}</td>
+    <td><code>{{ license.key_preview }}</code></td><td>{{ license.get_device_type_display|default:license.license_type }}</td><td>{{ license.get_status_display }}</td>
+    <td>{{ license.owner.email|default:'—' }}</td><td>{% if license.order_id %}#{{ license.order_id }}{% elif license.soft_purchase_id %}Purchase #{{ license.soft_purchase_id }}{% else %}—{% endif %}</td><td>{{ license.expires_at|date:'M j, Y'|default:'Lifetime / not set' }}</td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-center py-4">No licenses found for your products.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if page_obj.has_other_pages %}<div class="seller-card-body d-flex justify-content-center gap-3"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&status={{ status }}&q={{ q|urlencode }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&status={{ status }}&q={{ q|urlencode }}">Next</a>{% endif %}</div>{% endif %}
+</div>
+<div class="seller-card"><div class="seller-card-head"><h2 class="h5 mb-0">Software license activations</h2></div><div class="table-responsive"><table class="table seller-table mb-0"><thead><tr><th>Product</th><th>Buyer</th><th>Activation status</th><th>Activated</th><th>Expires</th><th>Authorized device fingerprints</th></tr></thead><tbody>{% for activation in activations %}<tr><td>{{ activation.purchase__product__title }}</td><td>{{ activation.purchase__buyer__email }}</td><td>{% if activation.is_blocked %}Blocked{% elif activation.is_active %}Active{% else %}Inactive / expired{% endif %}</td><td>{{ activation.activated_at|date:'M j, Y'|default:'-' }}</td><td>{{ activation.expires_at|date:'M j, Y'|default:'Lifetime / not set' }}</td><td>{% if activation.authorized_device_count %}{{ activation.authorized_device_count }} device(s): <code>{{ activation.device_ids }}</code>{% else %}Not activated{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="text-center py-4">No activation records.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'dashboard/admin/base.html' %}
+{% block title %}Login &amp; Security{% endblock %}
+{% block page_title %}Login &amp; User Activity{% endblock %}
+{% block admin_content %}
+<div class="panel mb-4">
+  <div class="panel-header">
+    <h5>Authentication events</h5>
+    <form class="d-flex gap-2">
+      <input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Email or IP address">
+      <select class="form-select form-select-sm" name="event">
+        <option value="">All events</option>
+        {% for value,label in event_choices %}<option value="{{ value }}" {% if event == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm btn-primary">Filter</button>
+    </form>
+  </div>
+  <div class="table-responsive"><table class="admin-table">
+    <thead><tr><th>Time</th><th>Event</th><th>Account</th><th>IP address</th></tr></thead>
+    <tbody>
+      {% for row in events %}<tr>
+        <td>{{ row.created_at|date:'d M Y H:i:s' }}</td><td>{{ row.get_event_display }}</td>
+        <td>{% if row.email %}{{ row.email }}{% elif row.user %}{{ row.user.email }}{% else %}Unknown account{% endif %}</td>
+        <td>{{ row.ip_address|default:'—' }}</td>
+      </tr>{% empty %}<tr><td colspan="4">No authentication events recorded.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+<div class="panel mb-4">
+  <div class="panel-header"><h5>Recent account activity</h5></div>
+  <div class="table-responsive"><table class="admin-table">
+    <thead><tr><th>Time</th><th>Account</th><th>Role</th><th>Action</th><th>Target</th></tr></thead>
+    <tbody>
+      {% for row in user_activity %}<tr>
+        <td>{{ row.created_at|date:'d M Y H:i:s' }}</td>
+        <td>{% if row.user %}{{ row.user.email }}{% else %}Anonymized account{% endif %}</td>
+        <td>{{ row.get_role_display }}</td><td>{{ row.action }}</td><td>{{ row.target|default:'—' }}</td>
+      </tr>{% empty %}<tr><td colspan="5">No account activity recorded.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

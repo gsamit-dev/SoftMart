@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Buy {{ product.title }}{% endblock %}
+{% block content %}<section class="section"><div class="container narrow-card">
+  <h2>Complete Your Purchase</h2>
+  <p><strong>Product:</strong> {{ product.title }}</p><p><strong>Amount:</strong> ৳{{ purchase.amount_paid }}</p>
+  <p class="text-muted">Continue to submit your bKash Send Money details. Admin verification is required before delivery.</p>
+  <form method="post" action="{% url 'products:pay' product.slug %}">{% csrf_token %}<button type="submit" class="primary-button">Continue to manual bKash payment</button></form>
+  {% if purchase.payment_record.submitted_at and not purchase.is_paid %}<form method="post" action="{% url 'payments:request_soft_refund' purchase.id %}" class="mt-4">{% csrf_token %}<label class="form-label" for="refund-reason">Need to resolve or refund this submitted payment?</label><textarea class="form-control" id="refund-reason" name="reason" maxlength="4000" rows="2" required></textarea><button type="submit" class="secondary-button mt-2">Request payment resolution</button></form>{% endif %}
+  <a href="{% url 'products:detail' product.slug %}" class="d-block mt-3">Back</a>
+</div></section>{% endblock %}

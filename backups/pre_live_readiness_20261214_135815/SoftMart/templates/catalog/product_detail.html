@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.title }} — SoftMart{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav style="font-size:.85rem;color:var(--text-muted);margin-bottom:24px;">
+      <a href="{% url 'catalog:home' %}" style="color:var(--text-muted);">Home</a> /
+      <a href="{% url 'catalog:products' %}" style="color:var(--text-muted);">Software</a> /
+      {% if product.category %}<a href="{% url 'catalog:products' %}?category={{ product.category.slug }}" style="color:var(--text-muted);">{{ product.category.name }}</a> / {% endif %}
+      <span style="color:var(--text-main);">{{ product.title }}</span>
+    </nav>
+
+    <!-- Main detail grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-bottom:48px;">
+
+      <!-- Image -->
+      <div>
+        <div style="border-radius:20px;overflow:hidden;border:1px solid var(--border);background:var(--bg-card);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
+          {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.title }}" style="width:100%;height:100%;object-fit:cover;" />
+          {% else %}
+          <span style="font-size:6rem;color:var(--text-muted);">{{ product.title|slice:':1' }}</span>
+          {% endif %}
+        </div>
+        {% if product.images.exists %}
+        <div style="display:flex;gap:10px;margin-top:12px;overflow-x:auto;">
+          {% for img in product.images.all %}
+          <img src="{{ img.image.url }}" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;flex-shrink:0;" />
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Info -->
+      <div>
+        {% if product.category %}<span class="product-category" style="font-size:.82rem;letter-spacing:.08em;">{{ product.category.name }}</span>{% endif %}
+        <h1 style="margin:10px 0 8px;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.04em;">{{ product.title }}</h1>
+
+        {% if product.brand %}<p style="color:var(--text-muted);font-size:.9rem;margin:0 0 10px;">by <strong style="color:var(--text-main);">{{ product.brand }}</strong></p>{% endif %}
+
+        <!-- Rating -->
+        {% if product.rating_count %}
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+          <span style="color:#ffc66e;font-size:1.1rem;">
+            {% for i in "12345" %}{% if forloop.counter <= product.rating|floatformat:0|add:0 %}★{% else %}☆{% endif %}{% endfor %}
+          </span>
+          <strong>{{ product.rating|floatformat:1 }}</strong>
+          <span style="color:var(--text-muted);font-size:.88rem;">({{ product.rating_count }} review{{ product.rating_count|pluralize }})</span>
+        </div>
+        {% endif %}
+
+        <p style="color:var(--text-muted);line-height:1.7;margin-bottom:18px;">{{ product.short_description }}</p>
+
+        <!-- Price -->
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+          <span style="font-size:2rem;font-weight:800;letter-spacing:-.04em;">BDT {{ product.get_price }}</span>
+          {% if product.discount_price %}
+          <span style="text-decoration:line-through;color:var(--text-muted);font-size:1.1rem;">BDT {{ product.price }}</span>
+          <span style="padding:4px 10px;border-radius:999px;background:rgba(255,97,97,.15);color:#ff9d9d;font-size:.82rem;font-weight:700;">-{{ product.get_discount_percent }}% OFF</span>
+          {% endif %}
+        </div>
+
+        <!-- Meta pills -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;">
+          <span style="padding:6px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">🔑 {{ product.license_type }}</span>
+          <span style="padding:6px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">🖥 {{ product.get_operating_system_display }}</span>
+          <span style="padding:6px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">📅 {{ product.duration_days }} days</span>
+          {% if product.version %}<span style="padding:6px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text-muted);">🔖 v{{ product.version }}</span>{% endif %}
+          <span style="padding:6px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:{% if product.stock > 0 %}#84f3b0{% else %}#ff9d9d{% endif %};">
+            {% if product.stock > 0 %}✓ In stock ({{ product.stock }}){% else %}✗ Out of stock{% endif %}
+          </span>
+        </div>
+
+        <!-- Features -->
+        {% if product.features.exists %}
+        <ul style="padding-left:18px;color:var(--text-muted);line-height:2;margin-bottom:22px;">
+          {% for feature in product.features.all %}<li>{{ feature.text }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        <!-- Actions -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          {% if product.stock > 0 and product.get_price > 0 %}
+          <form method="post" action="{% url 'cart:add_to_cart' product.id %}">{% csrf_token %}
+            <button type="submit" class="primary-button" style="padding:13px 28px;">🛒 Add to Cart</button>
+          </form>
+          <form method="post" action="{% url 'cart:buy_now' product.id %}">{% csrf_token %}
+            <button type="submit" class="secondary-button" style="padding:13px 28px;">⚡ Buy Now</button>
+          </form>
+          {% elif product.get_price <= 0 %}
+          <span class="product-badge" style="position:static;">Preview only</span>
+          {% else %}
+          <button class="primary-button" disabled style="opacity:.5;padding:13px 28px;">Out of Stock</button>
+          {% endif %}
+          {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'catalog:wishlist_toggle' product.slug %}">{% csrf_token %}
+            <button type="submit" class="secondary-button" style="padding:13px 16px;" title="Add to wishlist">♡</button>
+          </form>
+          {% endif %}
+        </div>
+
+        <p style="font-size:.82rem;color:var(--text-muted);">Manual bKash payment · Delivery after admin verification</p>
+      </div>
+    </div>
+
+    <!-- ── Tabs: Description / Reviews ── -->
+    <div style="border-bottom:1px solid var(--border);display:flex;gap:0;margin-bottom:32px;" id="tabs">
+      <button onclick="showTab('desc')" id="tab-desc" style="padding:12px 24px;border:none;background:none;color:var(--mint);border-bottom:2px solid var(--mint);font-weight:700;cursor:pointer;font-size:.95rem;">Description</button>
+      <button onclick="showTab('reviews')" id="tab-reviews" style="padding:12px 24px;border:none;background:none;color:var(--text-muted);border-bottom:2px solid transparent;font-weight:600;cursor:pointer;font-size:.95rem;">Reviews ({{ product.rating_count }})</button>
+    </div>
+
+    <!-- Description tab -->
+    <div id="pane-desc" style="margin-bottom:48px;">
+      {% if product.description %}
+      <div style="color:var(--text-muted);line-height:1.9;max-width:760px;">{{ product.description|linebreaks }}</div>
+      {% else %}
+      <p style="color:var(--text-muted);">No description provided.</p>
+      {% endif %}
+    </div>
+
+    <!-- Reviews tab -->
+    <div id="pane-reviews" style="display:none;margin-bottom:48px;">
+      {% if reviews %}
+      <div style="display:flex;align-items:center;gap:24px;padding:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;margin-bottom:24px;">
+        <div style="text-align:center;">
+          <div style="font-size:3rem;font-weight:800;line-height:1;">{{ product.rating|floatformat:1 }}</div>
+          <div style="color:#ffc66e;font-size:1.3rem;">★★★★★</div>
+          <div style="color:var(--text-muted);font-size:.82rem;">{{ product.rating_count }} reviews</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:8px;">AI Sentiment Analysis</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <span style="padding:5px 12px;border-radius:999px;background:rgba(132,243,176,.12);color:#84f3b0;font-size:.82rem;">😊 {{ sentiment_counts.Positive }} Positive</span>
+            <span style="padding:5px 12px;border-radius:999px;background:rgba(251,191,36,.12);color:#fbbf24;font-size:.82rem;">😐 {{ sentiment_counts.Neutral }} Neutral</span>
+            <span style="padding:5px 12px;border-radius:999px;background:rgba(255,157,157,.12);color:#ff9d9d;font-size:.82rem;">😞 {{ sentiment_counts.Negative }} Negative</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if can_review %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:24px;">
+        <h3 style="margin:0 0 16px;">{% if existing_review %}Edit Your Review{% else %}Write a Review{% endif %}</h3>
+        <form method="post" action="{% url 'catalog:submit_review' product.slug %}">
+          {% csrf_token %}
+          <div style="margin-bottom:14px;">
+            <label style="display:block;margin-bottom:8px;font-size:.88rem;color:var(--text-muted);">Rating</label>
+            <div style="display:flex;gap:8px;">
+              {% for i in "54321" %}
+              <label style="cursor:pointer;font-size:1.5rem;color:{% if existing_review and existing_review.rating == i|add:0 %}#ffc66e{% else %}var(--border){% endif %};">
+                <input type="radio" name="rating" value="{{ i }}" style="display:none;" {% if existing_review and existing_review.rating == i|add:0 %}checked{% endif %} />★
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block;margin-bottom:8px;font-size:.88rem;color:var(--text-muted);">Comment</label>
+            <textarea name="comment" rows="3" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);resize:vertical;">{% if existing_review %}{{ existing_review.comment }}{% endif %}</textarea>
+          </div>
+          <button type="submit" class="primary-button">Submit Review</button>
+        </form>
+      </div>
+      {% elif request.user.is_authenticated %}
+      <div style="padding:16px 20px;border:1px solid var(--border);border-radius:12px;color:var(--text-muted);font-size:.9rem;margin-bottom:24px;">
+        💡 Purchase this product to leave a review.
+      </div>
+      {% endif %}
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        {% for review in reviews %}
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div>
+              <strong>{{ review.user.full_name|default:review.user.email }}</strong>
+              <span style="margin-left:10px;color:#ffc66e;">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span title="{{ review.get_sentiment_source_display }}" style="padding:3px 10px;border-radius:999px;font-size:.75rem;background:{% if review.sentiment_label == 'Positive' %}rgba(132,243,176,.12){% elif review.sentiment_label == 'Neutral' %}rgba(251,191,36,.12){% else %}rgba(255,157,157,.12){% endif %};color:{% if review.sentiment_label == 'Positive' %}#84f3b0{% elif review.sentiment_label == 'Neutral' %}#fbbf24{% else %}#ff9d9d{% endif %};">{{ review.sentiment_label }}</span>
+              <span style="color:var(--text-muted);font-size:.8rem;">{{ review.created_at|date:"d M Y" }}</span>
+            </div>
+          </div>
+          {% if review.comment %}<p style="color:var(--text-muted);margin:0;line-height:1.7;">{{ review.comment }}</p>{% endif %}
+          {% if user.is_authenticated and user.id != review.user_id and not review.is_reported %}<form method="post" action="{% url 'catalog:report_review' review.id %}" style="margin-top:10px;">{% csrf_token %}<input name="reason" maxlength="300" placeholder="Optional report reason" style="max-width:240px"><button class="secondary-button" style="padding:4px 10px;font-size:.75rem;">Report review</button></form>{% endif %}
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted);">No reviews yet. Be the first!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ── Related Products ── -->
+    {% if related_products %}
+    <div>
+      <h2 style="margin-bottom:20px;">Related Products</h2>
+      <div class="product-grid">
+        {% for related in related_products %}
+        <article class="product-card">
+          <a class="product-visual market-product-visual" href="{{ related.get_absolute_url }}">
+            {% if related.image %}<img src="{{ related.image.url }}" alt="{{ related.title }}" loading="lazy" />
+            {% else %}<span class="product-logo logo-dev">{{ related.title|slice:':1' }}</span>{% endif %}
+          </a>
+          <div class="product-info">
+            <h3><a href="{{ related.get_absolute_url }}">{{ related.title }}</a></h3>
+            <div class="product-bottom">
+              <div class="product-price">BDT {{ related.get_price }}</div>
+              {% if related.stock > 0 and related.get_price > 0 %}
+              <form method="post" action="{% url 'cart:add_to_cart' related.id %}">{% csrf_token %}
+                <button class="add-button" type="submit" title="Add to cart">+</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<script>
+function showTab(name) {
+  document.getElementById('pane-desc').style.display = name === 'desc' ? 'block' : 'none';
+  document.getElementById('pane-reviews').style.display = name === 'reviews' ? 'block' : 'none';
+  document.getElementById('tab-desc').style.color = name === 'desc' ? 'var(--mint)' : 'var(--muted)';
+  document.getElementById('tab-desc').style.borderBottomColor = name === 'desc' ? 'var(--mint)' : 'transparent';
+  document.getElementById('tab-reviews').style.color = name === 'reviews' ? 'var(--mint)' : 'var(--muted)';
+  document.getElementById('tab-reviews').style.borderBottomColor = name === 'reviews' ? 'var(--mint)' : 'transparent';
+}
+// star rating interactive
+document.querySelectorAll('#pane-reviews input[type=radio]').forEach(function(radio) {
+  radio.addEventListener('change', function() {
+    document.querySelectorAll('#pane-reviews label').forEach(function(l) { l.style.color = 'var(--border)'; });
+    var val = parseInt(this.value);
+    document.querySelectorAll('#pane-reviews input[type=radio]').forEach(function(r) {
+      if (parseInt(r.value) >= val) r.closest('label').style.color = '#ffc66e';
+    });
+  });
+});
+</script>
+{% endblock %}

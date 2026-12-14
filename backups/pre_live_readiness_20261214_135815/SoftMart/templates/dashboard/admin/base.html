@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <script>try{const t=localStorage.getItem('softmart-theme')||localStorage.getItem('theme')||localStorage.getItem('softmart-admin-theme')||'dark';document.documentElement.dataset.theme=t==='light'?'light':'dark';document.documentElement.dataset.adminTheme=document.documentElement.dataset.theme}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.adminTheme='dark'}</script>
+  <title>{% block title %}Admin{% endblock %} — SoftMart Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    :root{--sidebar-w:260px;--topbar-h:60px;--brand:#5e7bff;--brand2:#845dff;}
+    *{box-sizing:border-box;}
+    body{margin:0;font-family:'Segoe UI',sans-serif;background:#f0f2f8;color:#1e2a3a;}
+    /* sidebar */
+    #sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:linear-gradient(180deg,#0d1a31 0%,#111b2e 100%);overflow-y:auto;z-index:1040;transition:transform .25s;}
+    #sidebar .brand{display:flex;align-items:center;gap:10px;padding:20px 22px 16px;border-bottom:1px solid rgba(255,255,255,.07);}
+    #sidebar .brand span.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:1rem;}
+    #sidebar .brand strong{color:#fff;font-size:1.05rem;letter-spacing:.3px;}
+    #sidebar .brand small{color:rgba(255,255,255,.4);font-size:.7rem;display:block;}
+    #sidebar nav{padding:14px 12px;}
+    #sidebar nav .nav-label{font-size:.68rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.1em;padding:10px 10px 4px;}
+    #sidebar nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:rgba(255,255,255,.55);font-size:.875rem;text-decoration:none;transition:all .15s;margin-bottom:2px;}
+    #sidebar nav a:hover{background:rgba(255,255,255,.07);color:#fff;}
+    #sidebar nav a.active{background:linear-gradient(135deg,rgba(94,123,255,.35),rgba(132,93,255,.35));color:#fff;font-weight:600;}
+    #sidebar nav a i{font-size:1rem;width:20px;text-align:center;}
+    /* topbar */
+    #topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:1030;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+    #topbar .page-title{font-weight:700;font-size:1rem;color:#1e2a3a;}
+    #topbar .admin-info{display:flex;align-items:center;gap:12px;font-size:.85rem;color:#64748b;}
+    #topbar .admin-info strong{color:#1e2a3a;}
+    /* main */
+    #main{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);padding:28px;min-height:calc(100vh - var(--topbar-h));}
+    /* cards */
+    .stat-card{background:#fff;border-radius:16px;padding:22px 24px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+    .stat-card .val{font-size:2rem;font-weight:800;line-height:1;}
+    .stat-card .lbl{font-size:.8rem;color:#64748b;margin-top:6px;}
+    .stat-card .icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+    /* table */
+    .admin-table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+    .admin-table thead tr{background:#f8fafc;}
+    .admin-table th{padding:12px 16px;font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+    .admin-table td{padding:12px 16px;font-size:.875rem;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+    .admin-table tbody tr:last-child td{border-bottom:none;}
+    .admin-table tbody tr:hover{background:#f8fafc;}
+    /* badge */
+    .badge-green{background:#dcfce7;color:#16a34a;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;}
+    .badge-yellow{background:#fef9c3;color:#ca8a04;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;}
+    .badge-red{background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;}
+    .badge-blue{background:#dbeafe;color:#2563eb;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;}
+    .badge-gray{background:#f1f5f9;color:#64748b;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;}
+    /* card panel */
+    .panel{background:#fff;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+    .panel-header{padding:18px 22px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;}
+    .panel-header h5{margin:0;font-size:.95rem;font-weight:700;}
+    .panel-body{padding:20px 22px;}
+    /* btn */
+    .btn-sm-action{padding:4px 12px;border-radius:8px;font-size:.78rem;font-weight:600;border:none;cursor:pointer;transition:all .15s;}
+    /* sidebar toggle */
+    @media(max-width:991px){
+      #sidebar{transform:translateX(-100%);}
+      #sidebar.open{transform:translateX(0);}
+      #topbar,#main{left:0;margin-left:0;}
+    }
+    /* alerts */
+    .alert-success{background:#dcfce7;color:#166534;border:1px solid #bbf7d0;border-radius:10px;padding:12px 18px;margin-bottom:16px;}
+    .alert-error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:10px;padding:12px 18px;margin-bottom:16px;}
+    .alert-info{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe;border-radius:10px;padding:12px 18px;margin-bottom:16px;}
+    /* SoftMart admin dark dashboard theme */
+    :root{--sidebar-w:262px;--topbar-h:74px;--brand:#09a9ff;--brand2:#0757e8;--admin-bg:#071326;--admin-panel:#0c1b35;--admin-border:#172e54;--admin-muted:#9bb0d2;--chart-text:#a9bddc;--chart-grid:rgba(101,139,194,.18)}
+    body{font-family:Inter,'Segoe UI',sans-serif;background:var(--admin-bg);color:#f4f7ff}
+    #sidebar{background:linear-gradient(180deg,#08152c,#0a1831);border-right:1px solid #173056}
+    #sidebar .brand{height:74px;padding:14px 22px;border-bottom-color:#1a3154}
+    #sidebar .brand span.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#09b9f6,#1166f5);font-size:1.2rem}
+    #sidebar .brand strong{font-size:1.1rem}#sidebar .brand small{color:#96add0}
+    #sidebar nav{padding:14px 12px}#sidebar nav .nav-label{color:#6680a8}
+    #sidebar nav a{color:#b5c5df;padding:10px 12px;font-size:.82rem}
+    #sidebar nav a:hover{background:#12284a;color:#fff}#sidebar nav a.active{background:linear-gradient(100deg,#0e9df0,#0755e8);color:#fff;box-shadow:0 8px 22px #0755e84a}
+    #topbar{height:var(--topbar-h);background:#08152d;border-bottom:1px solid #172e54;box-shadow:none;padding:0 20px;color:#f7f9ff}
+    #topbar .page-title{color:#fff}#topbar .admin-info{color:#aac0df}#topbar .admin-info strong{color:#fff}
+    #main{margin-top:var(--topbar-h);padding:18px 18px 36px;background:var(--admin-bg);min-height:calc(100vh - var(--topbar-h))}
+    .admin-search{height:44px;width:min(440px,42vw);display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #24416e;border-radius:13px;background:#102344;color:#9bb0d2}
+    .admin-search input{width:100%;border:0;outline:0;background:transparent;color:#fff;font-size:.85rem}.admin-search input::placeholder{color:#9bb0d2}
+    .admin-profile{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.admin-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0bbcf4,#365dfa);font-weight:800;color:white;overflow:hidden}.admin-avatar img{height:100%;width:100%;object-fit:cover}.admin-role{display:block;color:#7fe0b7;font-size:.7rem}
+    .admin-top-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid #24416e;border-radius:12px;color:#dce9ff;background:#102344;text-decoration:none;position:relative}.admin-top-icon .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#ff4565}
+    .admin-notification-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#ff4565;color:#fff;font-size:.65rem;font-weight:700;line-height:18px;text-align:center}
+    .stat-card,.panel{background:var(--admin-panel);border:1px solid var(--admin-border);border-radius:16px;box-shadow:0 8px 26px #020a1930;color:#f5f8ff}
+    .stat-card .lbl,.text-muted{color:var(--admin-muted)!important}.stat-card .val{color:#fff!important}
+    .panel-header{border-bottom:1px solid #1b3154}.panel-header h5{color:#f4f7ff}.panel-body{color:#cad8ef}
+    .admin-table{background:transparent;color:#e7efff;box-shadow:none}.admin-table thead tr{background:#102344}.admin-table th{color:#9bb0d2;border-bottom-color:#1b3154}.admin-table td{color:#d6e2f6;border-bottom-color:#172d4d}.admin-table tbody tr:hover{background:#102344}
+    .admin-table a{color:#55b8ff!important}.badge-green{background:#103d39;color:#4de2a8}.badge-yellow{background:#493a1a;color:#ffd166}.badge-red{background:#4c2636;color:#ff8096}.badge-blue{background:#143c67;color:#70c7ff}.badge-gray{background:#1e2e49;color:#b3c2d9}
+    .form-control,.form-select{background:#0a1a34;border-color:#29436a;color:#eff5ff}.form-control:focus,.form-select:focus{background:#0a1a34;color:#fff;border-color:#168cff;box-shadow:0 0 0 .2rem #168cff22}.form-control::placeholder{color:#7890b5}.form-select option{background:#0a1a34;color:#fff}
+    .btn-outline-primary,.btn-outline-secondary{border-color:#31517e;color:#add7ff}.btn-outline-primary:hover,.btn-outline-secondary:hover{background:#145a9b;color:#fff}.pagination .page-link{background:#0d203e;border-color:#203a60;color:#b8d9ff}.pagination .active .page-link{background:#0969e8;border-color:#0969e8}
+    .alert-success{background:#103d39;color:#8bf0c4;border-color:#23695d}.alert-error{background:#4c2636;color:#ffabb8;border-color:#713548}.alert-info{background:#14375c;color:#aedbff;border-color:#23517d}
+    .admin-welcome{min-height:92px;padding:18px 22px;border:1px solid #124fb1;border-radius:17px;background:radial-gradient(ellipse at 65% -40%,#173fd0 0,transparent 55%),linear-gradient(110deg,#102c65,#0c1c47 55%,#123b9a);display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px;overflow:hidden}
+    .admin-welcome h1{font-size:1.5rem;margin:0 0 4px;color:#fff;font-weight:800}.admin-welcome p{margin:0;color:#c7dafd;font-size:.85rem}.admin-welcome-date{padding:10px 14px;border-radius:12px;background:#ffffff14;color:#fff;font-size:.78rem;white-space:nowrap}
+    .admin-stat{min-height:112px;position:relative;overflow:hidden;padding:17px 17px 14px 80px!important;background:linear-gradient(135deg,#102343,#0b1a34)!important}
+    .admin-stat .stat-icon{position:absolute;left:16px;top:20px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.4rem;color:white}
+    .admin-stat .stat-name{font-size:.78rem;color:#dce8ff}.admin-stat .val{font-size:1.75rem;margin-top:6px}.admin-stat:after{content:'';position:absolute;right:-10px;bottom:-28px;width:110px;height:70px;border:2px solid var(--stat-color,#129fff);border-color:var(--stat-color,#129fff) transparent transparent;border-radius:50%;transform:rotate(-14deg);opacity:.75}
+    .admin-dashboard-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,.9fr);gap:16px}.admin-side-stack{display:grid;align-content:start;gap:14px}.admin-chart-card{min-height:325px}.admin-chart-wrap{height:250px;padding:0 14px 14px}.admin-side-panel{padding:16px}.admin-side-panel h3,.admin-panel-title{font-size:.95rem;font-weight:750;color:#f5f8ff;margin:0}.admin-order-ring{width:130px;height:130px;border-radius:50%;background:conic-gradient(#1388ff 0 25%,#20cea1 25% 68%,#ff9d21 68% 88%,#fc4d62 88%);display:grid;place-items:center;position:relative;margin:10px auto}.admin-order-ring:before{content:'';position:absolute;inset:16px;border-radius:50%;background:#0c1b35}.admin-order-ring-inner{position:relative;text-align:center;color:#fff;font-weight:800;font-size:1.25rem}.admin-order-ring-inner small{display:block;color:#a9bddc;font-size:.67rem;font-weight:500}.admin-order-legend{list-style:none;margin:0;padding:0;display:grid;gap:8px}.admin-order-legend li{display:flex;justify-content:space-between;align-items:center;color:#cbd9ef;font-size:.78rem}.admin-order-legend span{display:flex;align-items:center;gap:8px}.admin-dot{height:9px;width:9px;border-radius:50%;display:inline-block}
+    .admin-category-row{display:flex;justify-content:space-between;gap:8px}.admin-category-item{flex:1;min-width:0;text-align:center;color:#cfddf2;font-size:.7rem}.admin-category-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#0652aa,#083c84);border:1px solid #1269d7;color:#8de4ff;font-size:1.2rem;margin:10px auto 5px}.admin-quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.admin-quick{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:11px;text-align:center;color:white;text-decoration:none;font-size:.75rem;font-weight:700}.admin-quick:hover{filter:brightness(1.12);color:#fff;transform:translateY(-1px)}
+    .admin-dashboard-orders{grid-column:1}.admin-dashboard-orders .admin-table{min-width:560px}.admin-dashboard-orders .panel-header{padding:15px 18px}
+    .admin-footer{margin-left:var(--sidebar-w);border-top:1px solid #172e54;padding:14px 22px;color:#91a7ca;background:#08152d;font-size:.73rem;display:flex;justify-content:space-between;gap:10px}
+    [data-admin-theme="light"]{--admin-bg:#f2f5fb;--admin-panel:#fff;--admin-border:#dce5f2;--admin-muted:#66758d;--chart-text:#52627a;--chart-grid:rgba(69,94,129,.14);color-scheme:light}
+    [data-admin-theme="light"] body,[data-admin-theme="light"] #main{background:var(--admin-bg);color:#18263a}
+    [data-admin-theme="light"] #topbar{background:#fff;border-bottom-color:#dce5f2;color:#18263a;box-shadow:0 2px 10px #1732530a}
+    [data-admin-theme="light"] #topbar .page-title,[data-admin-theme="light"] #topbar .admin-info strong{color:#18263a}
+    [data-admin-theme="light"] #topbar .admin-info{color:#53647c}
+    [data-admin-theme="light"] .admin-search{background:#f6f8fc;border-color:#d6e0ed;color:#52627a}
+    [data-admin-theme="light"] .admin-search input{color:#18263a}[data-admin-theme="light"] .admin-search input::placeholder{color:#78879c}
+    [data-admin-theme="light"] .admin-top-icon{background:#f5f8fc;border-color:#d6e0ed;color:#384a63}
+    [data-admin-theme="light"] .admin-stat{background:linear-gradient(135deg,#fff,#f7faff)!important}
+    [data-admin-theme="light"] .admin-stat .stat-name{color:#52627a}
+    [data-admin-theme="light"] .stat-card,[data-admin-theme="light"] .panel{background:#fff;border-color:#dce5f2;box-shadow:0 6px 22px #233b5c0a;color:#1b2a40}
+    [data-admin-theme="light"] .stat-card .lbl,[data-admin-theme="light"] .text-muted{color:#66758d!important}
+    [data-admin-theme="light"] .panel-header{border-bottom-color:#e6edf6}
+    [data-admin-theme="light"] .panel-header h5,[data-admin-theme="light"] .admin-side-panel h3,[data-admin-theme="light"] .admin-panel-title{color:#1b2a40}
+    [data-admin-theme="light"] .admin-table thead tr{background:#f3f6fb}
+    [data-admin-theme="light"] .admin-table th{color:#62718a;border-bottom-color:#e2e9f2}
+    [data-admin-theme="light"] .admin-table td{color:#273850;border-bottom-color:#edf1f6}
+    [data-admin-theme="light"] .admin-table tbody tr:hover{background:#f5f8fc}
+    [data-admin-theme="light"] .form-control,[data-admin-theme="light"] .form-select{background:#fff;border-color:#ced9e8;color:#19283d}
+    [data-admin-theme="light"] .form-control:focus,[data-admin-theme="light"] .form-select:focus{background:#fff;color:#19283d}
+    [data-admin-theme="light"] .form-control::placeholder{color:#8491a4}[data-admin-theme="light"] .form-select option{background:#fff;color:#19283d}
+    [data-admin-theme="light"] .pagination .page-link{background:#fff;border-color:#dce5f2;color:#31577d}
+    [data-admin-theme="light"] .admin-order-ring:before{background:#fff}
+    [data-admin-theme="light"] .admin-order-legend li,[data-admin-theme="light"] .admin-category-item{color:#43546c}
+    [data-admin-theme="light"] .admin-footer{background:#fff;border-top-color:#dce5f2;color:#66758d}
+    [data-admin-theme="light"] .alert-success{background:#e9f8ef;color:#166534;border-color:#bde9cb}
+    [data-admin-theme="light"] .alert-error{background:#fff0f1;color:#991b1b;border-color:#f1c5cb}
+    [data-admin-theme="light"] .alert-info{background:#eaf5ff;color:#1e40af;border-color:#c5dff7}
+    @media(max-width:1100px){.admin-dashboard-grid{grid-template-columns:1fr}.admin-side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard-orders{grid-column:auto}}
+    @media(max-width:700px){#topbar{padding:0 12px}.admin-search{width:42vw}.admin-profile-copy{display:none}#main{padding:14px}.admin-welcome{align-items:flex-start;flex-direction:column}.admin-welcome-date{display:none}.admin-side-stack{grid-template-columns:1fr}.admin-footer{margin-left:0;flex-direction:column}.admin-dashboard-grid{gap:12px}}
+  </style>
+  <link rel="stylesheet" href="{% static 'css/shared-ui.css' %}"/>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="admin-shell">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="brand">
+    <span class="mark">S</span>
+    <div><strong>SoftMart</strong><small>Admin Panel</small></div>
+  </div>
+  <nav>
+    <div class="nav-label">Main</div>
+    <a href="{% url 'dashboard:admin_overview' %}" class="{% if request.resolver_match.url_name == 'admin_overview' %}active{% endif %}"><i class="bi bi-grid-fill"></i> Dashboard</a>
+
+    <div class="nav-label">Users</div>
+    <a href="{% url 'dashboard:admin_customers' %}" class="{% if 'customer' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-people"></i> Customer Management</a>
+    <a href="{% url 'dashboard:admin_sellers' %}" class="{% if 'seller' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-shop"></i> Seller Management</a>
+    <a href="{% url 'dashboard:admin_users' %}" class="{% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}"><i class="bi bi-person-gear"></i> All Users</a>
+
+    <div class="nav-label">Catalog</div>
+    <a href="{% url 'dashboard:admin_products' %}" class="{% if 'product' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-box-seam"></i> Software Management</a>
+    <a href="{% url 'dashboard:admin_categories' %}" class="{% if 'categor' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-tags"></i> Categories</a>
+    <a href="{% url 'dashboard:admin_reviews' %}" class="{% if 'review' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-star"></i> Reviews</a>
+
+    <div class="nav-label">Commerce</div>
+    <a href="{% url 'dashboard:admin_orders' %}" class="{% if 'order' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-cart3"></i> Orders</a>
+    <a href="{% url 'dashboard:admin_manual_payments' %}" class="{% if 'manual_payment' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-credit-card-2-front"></i> Payment Management</a>
+    <a href="{% url 'dashboard:admin_tickets' %}" class="{% if 'ticket' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-chat-left-text"></i> Support Tickets</a>
+    <a href="{% url 'dashboard:admin_direct_messages' %}" class="{% if 'direct_messages' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-chat-dots-fill"></i> Direct Messages <span id="sidebarDMCount" style="display:none;background:#ff4565;color:#fff;font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:4px;"></span></a>
+    <a href="{% url 'dashboard:admin_chat_history' %}" class="{% if 'chat_history' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-robot"></i> AI Chat History</a>
+    <a href="{% url 'dashboard:admin_licenses' %}" class="{% if 'license' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-key"></i> Licenses & OTP</a>
+    <a href="{% url 'dashboard:admin_license_manage' %}" class="{% if request.resolver_match.url_name == 'admin_license_manage' %}active{% endif %}"><i class="bi bi-key-fill"></i> License Key Management</a>
+
+    <div class="nav-label">Insights</div>
+    <a href="{% url 'dashboard:admin_reports' %}" class="{% if 'report' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-bar-chart-line"></i> Reports</a>
+    <a href="{% url 'dashboard:admin_activity_log' %}" class="{% if 'activity' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-clock-history"></i> Activity Log</a>
+    <a href="{% url 'dashboard:admin_security_events' %}" class="{% if 'security' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-shield-lock"></i> Login & Security</a>
+
+    <div class="nav-label">System</div>
+    <a href="{% url 'dashboard:admin_notify' %}" class="{% if request.resolver_match.url_name == 'admin_notify' %}active{% endif %}"><i class="bi bi-bell"></i> Notify Users</a>
+    <a href="{% url 'dashboard:admin_settings' %}" class="{% if 'setting' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-gear"></i> Site Settings</a>
+
+    <div style="border-top:1px solid rgba(255,255,255,.07);margin:14px 0 8px;"></div>
+    <a href="{% url 'dashboard:home' %}"><i class="bi bi-house"></i> Main Dashboard</a>
+    <a href="{% url 'catalog:home' %}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> View Site</a>
+  </nav>
+</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div style="display:flex;align-items:center;gap:18px;min-width:0;flex:1;">
+    <button onclick="document.getElementById('sidebar').classList.toggle('open')" style="background:none;border:none;font-size:1.35rem;cursor:pointer;color:#d5e5ff;display:none;" id="menuBtn" aria-label="Open admin menu"><i class="bi bi-list"></i></button>
+    <form class="admin-search" method="get" action="{% url 'dashboard:admin_users' %}"><i class="bi bi-search"></i><input type="search" name="q" placeholder="Search customers, sellers, email..." aria-label="Search admin records" value="{{ request.GET.q|default:'' }}"><span class="d-none d-md-inline small">Ctrl+K</span></form>
+  </div>
+  <div class="admin-info">
+    <button type="button" class="admin-top-icon" id="adminThemeToggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><i class="bi bi-sun-fill" data-theme-icon></i></button>
+    <a class="admin-top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications" title="Notifications"><i class="bi bi-bell"></i><span id="adminNotificationCount" class="admin-notification-count" style="display:none;"></span></a>
+    <a class="admin-top-icon" href="{% url 'dashboard:admin_tickets' %}" aria-label="Support Tickets" title="Support Tickets"><i class="bi bi-chat-left-dots-fill"></i><span id="adminTicketCount" class="admin-notification-count" style="display:none;"></span></a>
+    <a class="admin-top-icon" href="{% url 'dashboard:admin_direct_messages' %}" aria-label="Direct Messages" title="Direct Messages from Sellers"><i class="bi bi-envelope-fill"></i><span id="adminDMCount" class="admin-notification-count" style="display:none;"></span></a>
+    <span class="admin-profile-copy"><strong>Admin</strong><span class="admin-role">● Super Admin</span></span>
+    <a class="admin-profile" href="{% url 'dashboard:admin_settings' %}" aria-label="Admin settings"><span class="admin-avatar">{% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="Admin">{% else %}{{ request.user.full_name|default:'A'|slice:':1'|upper }}{% endif %}</span><i class="bi bi-chevron-down small"></i></a>
+    <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">{% csrf_token %}<button type="submit" class="admin-top-icon" aria-label="Logout"><i class="bi bi-box-arrow-right"></i></button></form>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  {% block admin_content %}{% endblock %}
+</div>
+<footer class="admin-footer"><span>© 2026 SoftMart</span><span>Admin control panel · <a href="{% url 'catalog:home' %}" style="color:#55b8ff;text-decoration:none;">View Store</a></span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/theme.js' %}?v=2"></script>
+<script>
+  window.addEventListener('softmart-theme-change',function(){window.dispatchEvent(new Event('admin-theme-change'));});
+  function refreshAdminNotificationCount(){
+    fetch('{% url "notifications:count" %}',{headers:{'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(response){return response.ok?response.json():null;})
+      .then(function(data){
+        var badge=document.getElementById('adminNotificationCount');
+        if(!badge||!data)return;
+        badge.textContent=data.count>99?'99+':data.count;
+        badge.style.display=data.count?'block':'none';
+      }).catch(function(){});
+  }
+  refreshAdminNotificationCount();
+  window.setInterval(refreshAdminNotificationCount,20000);
+  function refreshTicketCount(){
+    fetch('{% url "dashboard:admin_tickets" %}?format=count',{headers:{'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(data){
+        var badge=document.getElementById('adminTicketCount');
+        if(!badge||!data)return;
+        badge.textContent=data.count>99?'99+':data.count;
+        badge.style.display=data.count?'block':'none';
+      }).catch(function(){});
+  }
+  refreshTicketCount();
+  window.setInterval(refreshTicketCount,30000);
+  function refreshDMCount(){
+    fetch('{% url "dashboard:admin_direct_messages" %}?format=count',{headers:{'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(data){
+        if(!data)return;
+        var badge=document.getElementById('adminDMCount');
+        var side=document.getElementById('sidebarDMCount');
+        if(badge){badge.textContent=data.count>99?'99+':data.count;badge.style.display=data.count?'block':'none';}
+        if(side){side.textContent=data.count>99?'99+':data.count;side.style.display=data.count?'inline':'none';}
+      }).catch(function(){});
+  }
+  refreshDMCount();
+  window.setInterval(refreshDMCount,15000);
+  // show menu button on mobile
+  if(window.innerWidth<=991)document.getElementById('menuBtn').style.display='block';
+  window.addEventListener('resize',()=>{
+    document.getElementById('menuBtn').style.display=window.innerWidth<=991?'block':'none';
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
