@@ -3,6 +3,7 @@ import hashlib
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
+from django.db import IntegrityError
 from django.core.paginator import Paginator
 from django.db.models import Avg, Case, Count, DecimalField, F, Q, When
 from django.http import JsonResponse
@@ -102,12 +103,12 @@ def support_chat_view(request):
 
     def get_conversation(request):
         if request.user.is_authenticated:
-            return list(ChatMessage.objects.filter(user=request.user).values('role', 'text'))
+            return list(ChatMessage.objects.filter(user=request.user).order_by('created_at', 'pk').values('role', 'text'))
         key = request.session.session_key
         if not key:
             request.session.create()
             key = request.session.session_key
-        return list(ChatMessage.objects.filter(session_key=key).values('role', 'text'))
+        return list(ChatMessage.objects.filter(session_key=key).order_by('created_at', 'pk').values('role', 'text'))
 
     def save_messages(request, user_text, assistant_text):
         if request.user.is_authenticated:
@@ -174,16 +175,19 @@ def support_chat_view(request):
         return redirect('catalog:support_chat')
     if request.method == 'POST':
         question = request.POST.get('message', '').strip()[:500]
+        saved_message = None
         if question:
             if _support_chat_rate_limited(request, 'message'):
                 return _chat_rate_limit_response()
             if request.user.is_authenticated:
-                ChatMessage.objects.create(user=request.user, role='user', text=question)
+                saved_message = ChatMessage.objects.create(user=request.user, role='user', text=question)
             else:
                 key = request.session.session_key or ''
-                ChatMessage.objects.create(session_key=key, role='user', text=question)
+                saved_message = ChatMessage.objects.create(session_key=key, role='user', text=question)
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return JsonResponse({'ok': True})
+            if not saved_message:
+                return JsonResponse({'ok': False, 'message': 'Type a message first.'}, status=400)
+            return JsonResponse({'ok': True, 'message_id': saved_message.pk})
         return redirect('catalog:support_chat')
     support_products = []
     if request.user.is_authenticated:
@@ -206,26 +210,57 @@ def support_chat_view(request):
 
 
 def support_chat_reply(request):
-    """AJAX endpoint - gets AI reply for the last unanswered user message."""
+    """Return a context-aware reply for the specified user message."""
     if _support_chat_rate_limited(request, 'reply'):
         return _chat_rate_limit_response()
     from dashboard.models import ChatMessage
     if request.user.is_authenticated:
-        last_user_msg = ChatMessage.objects.filter(user=request.user, role='user').order_by('-created_at').first()
-        has_reply = last_user_msg and ChatMessage.objects.filter(user=request.user, role='assistant', created_at__gt=last_user_msg.created_at).exists()
+        conversation_messages = ChatMessage.objects.filter(user=request.user)
     else:
         key = request.session.session_key or ''
-        last_user_msg = ChatMessage.objects.filter(session_key=key, role='user').order_by('-created_at').first()
-        has_reply = last_user_msg and ChatMessage.objects.filter(session_key=key, role='assistant', created_at__gt=last_user_msg.created_at).exists()
-    if last_user_msg and not has_reply:
-        answer = answer_support_message(last_user_msg.text)
+        conversation_messages = ChatMessage.objects.filter(session_key=key)
+
+    message_id = request.GET.get('message_id', '').strip()
+    if message_id:
+        if not message_id.isdigit():
+            return JsonResponse({'reply': None, 'message': 'Invalid chat message.'}, status=400)
+        last_user_msg = conversation_messages.filter(pk=message_id, role='user').first()
+    else:
+        # Keep the old endpoint behavior for callers that do not send an ID.
+        last_user_msg = conversation_messages.filter(
+            role='user', assistant_reply__isnull=True,
+        ).order_by('-created_at', '-pk').first()
+
+    if not last_user_msg:
+        return JsonResponse({'reply': None})
+
+    existing_reply = ChatMessage.objects.filter(reply_to=last_user_msg, role='assistant').first()
+    if existing_reply:
+        return JsonResponse({'reply': existing_reply.text})
+
+    earlier_messages = conversation_messages.filter(
+        Q(created_at__lt=last_user_msg.created_at)
+        | Q(created_at=last_user_msg.created_at, pk__lt=last_user_msg.pk)
+    ).order_by('-created_at', '-pk')[:8]
+    conversation = list(reversed(list(earlier_messages.values('role', 'text'))))
+    answer = answer_support_message(last_user_msg.text, conversation=conversation)
+    try:
         if request.user.is_authenticated:
-            ChatMessage.objects.create(user=request.user, role='assistant', text=answer)
+            ChatMessage.objects.create(
+                user=request.user, role='assistant', text=answer, reply_to=last_user_msg,
+            )
         else:
-            key = request.session.session_key or ''
-            ChatMessage.objects.create(session_key=key, role='assistant', text=answer)
-        return JsonResponse({'reply': answer})
-    return JsonResponse({'reply': None})
+            ChatMessage.objects.create(
+                session_key=key, role='assistant', text=answer, reply_to=last_user_msg,
+            )
+    except IntegrityError:
+        # Another request may have already completed this turn.
+        existing_reply = ChatMessage.objects.filter(reply_to=last_user_msg, role='assistant').first()
+        if existing_reply:
+            answer = existing_reply.text
+        else:
+            raise
+    return JsonResponse({'reply': answer})
 
 
 def product_list_view(request):

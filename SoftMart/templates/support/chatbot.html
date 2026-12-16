@@ -67,6 +67,7 @@
     font-size: .875rem;
     line-height: 1.65;
     word-break: break-word;
+    white-space: pre-wrap;
   }
   .msg-bubble.bot {
     background: var(--bg-card);
@@ -343,9 +344,10 @@ document.getElementById('chat-form').addEventListener('submit', function(e) {
   userRow.innerHTML =
     '<div class="msg-icon user">' + userInitial + '</div>' +
     '<div>' +
-      '<div class="msg-bubble user">' + msg.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>' +
+      '<div class="msg-bubble user"></div>' +
       '<div class="msg-time">You</div>' +
     '</div>';
+  userRow.querySelector('.msg-bubble').textContent = msg;
   chatMessages.insertBefore(userRow, document.getElementById('typing-indicator'));
   chatMessages.scrollTop = chatMessages.scrollHeight;
 
@@ -358,8 +360,16 @@ document.getElementById('chat-form').addEventListener('submit', function(e) {
   formData.set('message', msg);
 
   fetch(window.location.href, { method: 'POST', body: formData, headers: {'X-Requested-With': 'XMLHttpRequest'} })
-    .then(function() {
-      return fetch('{% url "catalog:support_chat_reply" %}', {
+    .then(function(r) {
+      return r.json().then(function(data) {
+        if (!r.ok || !data.message_id) {
+          throw new Error(data.message || 'Your message could not be sent. Please try again.');
+        }
+        return data;
+      });
+    })
+    .then(function(savedMessage) {
+      return fetch('{% url "catalog:support_chat_reply" %}?message_id=' + encodeURIComponent(savedMessage.message_id), {
         method: 'GET',
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
       });
@@ -381,9 +391,10 @@ document.getElementById('chat-form').addEventListener('submit', function(e) {
         botRow.innerHTML =
           '<div class="msg-icon bot">🤖</div>' +
           '<div>' +
-            '<div class="msg-bubble bot">' + data.reply.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>' +
+            '<div class="msg-bubble bot"></div>' +
             '<div class="msg-time">Assistant</div>' +
           '</div>';
+        botRow.querySelector('.msg-bubble').textContent = data.reply;
         chatMessages.appendChild(botRow);
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }

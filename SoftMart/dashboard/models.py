@@ -179,6 +179,7 @@ class ChatMessage(models.Model):
     session_key = models.CharField(max_length=40, blank=True)
     role = models.CharField(max_length=10)  # 'user' or 'assistant'
     text = models.TextField()
+    reply_to = models.OneToOneField('self', on_delete=models.CASCADE, null=True, blank=True, related_name='assistant_reply')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
